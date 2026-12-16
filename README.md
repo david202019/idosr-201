@@ -23,6 +23,7 @@ le bon cours, dans la langue de l'utilisateur.
 | **Infographie** | Graphisme, UX/UI Design, enjeux digitaux |
 | **Gestion** | Gestion des Entreprises, Gestion Commerciale et Gestion Marketing (un seul groupe) |
 | **Intelligence Artificielle** | Introduction à l'IA, algorithmique Python, données NoSQL |
+| **Développement Digital** | Projet web, programmation orientée objet, gestion des données MySQL, gestion de projet Agile (M109, M111, M203, M211…) |
 
 ## ✨ Fonctionnalités
 
@@ -95,7 +96,7 @@ Variables optionnelles (voir `.env.example`) : `PORT`, `ADMIN_NAME`, `ADMIN_CIN`
 
 ### Importer les cours OFPPT
 
-Les 20 cours collectés (5 Réseaux, 4 Infographie, 6 Gestion, 5 IA) sont catalogués dans
+Les 25 cours collectés (5 Réseaux, 4 Infographie, 6 Gestion, 5 IA, 5 Développement Digital) sont catalogués dans
 [`lessons/INDEX.md`](lessons/INDEX.md) avec leurs liens sources. Les PDF ne sont pas
 versionnés dans Git ; placez-les dans `lessons/<filiere>/` puis :
 

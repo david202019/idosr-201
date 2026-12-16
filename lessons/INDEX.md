@@ -29,3 +29,13 @@ Collectées le 2026-12-16 depuis des sources publiques (aucun contournement de c
 - Infographie : les PDF publics trouvés relèvent de la filière Digital Design (graphisme, UX/UI), la plus proche publiquement disponible ; aucun résumé théorique officiel « Infographie » téléchargeable directement n'a été trouvé (un module d'imposition numérique existe sur Scribd, non téléchargeable sans compte).
 - Intelligence Artificielle : peu de résumés théoriques officiels IA en accès public ; le lot combine introduction/initiation à l'IA et modules socles du secteur Digital & IA (algorithmique Python, données NoSQL, culture numérique).
 - Systèmes et Réseaux et Gestion : résumés théoriques / cours OFPPT publics via ofppt.info.
+
+## Développement Digital (ajouté le 2026-12-16)
+
+| Titre | Filière | Module | Fichier | Taille | Source |
+|---|---|---|---|---|---|
+| M109 – Préparer un projet web | Développement Digital (Web Full Stack) | M109 | `devdigital/M109-Preparer-un-projet-web.pdf` | 5.83 Mo (6112284 octets, 234 pages) | https://ofppt.info/download/cours-preparation-dun-projet-web-partie-1/?tmstv=1770323636 |
+| Programmer en orienté objet (POO Python) | Développement Digital | — | `devdigital/Programmer-en-oriente-objet.pdf` | 1.10 Mo (1149325 octets, 77 pages) | https://ofppt.info/download/resume-programmer-en-oriente-objet/?tmstv=1773098735 |
+| M111 – Gérer les données, partie 1 (SGBD relationnel MySQL) | Développement Digital (Web Full Stack) | M111 | `devdigital/M111-Gerer-les-donnees-partie1-MySQL.pdf` | 1.80 Mo (1885414 octets, 124 pages) | https://ofppt.info/download/cours-gestion-des-donnees-partie-1/?tmstv=1768985130 |
+| M203 – Gérer les données (TP) | Développement Digital (Web Full Stack) | M203 | `devdigital/M203-Gerer-les-donnees-TP.pdf` | 1.91 Mo (2005396 octets, 90 pages) | https://ofppt.info/download/tps-gestion-des-donnees/?tmstv=1758077172 |
+| M211 – Découvrir la gestion de projet (Agile/Scrum) | Développement Digital | M211 | `devdigital/M211-Decouvrir-la-gestion-de-projet.pdf` | 3.89 Mo (4078535 octets, 210 pages) | https://ofppt.info/download/cours-gestion-de-projet/?tmstv=1791064240 |
