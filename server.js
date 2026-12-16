@@ -10,8 +10,11 @@ const crypto = require('crypto');
 const { extractPdfText } = require('./lib/pdf');
 
 const ROOT = __dirname;
-const DATA_FILE = path.join(ROOT, 'data', 'db.json');
-const UPLOADS = path.join(ROOT, 'uploads');
+// Sur Vercel le dossier du projet est en lecture seule : données dans /tmp
+// (éphémère, adapté à une démo temporaire). En local/Termux : dossier du projet.
+const WRITABLE = process.env.VERCEL ? path.join('/tmp', 'idosr-201') : ROOT;
+const DATA_FILE = path.join(WRITABLE, 'data', 'db.json');
+const UPLOADS = path.join(WRITABLE, 'uploads');
 const PUBLIC = path.join(ROOT, 'public');
 const PORT = process.env.PORT || 3000;
 const MAX_FILE = 25 * 1024 * 1024;
@@ -52,6 +55,31 @@ if (!db.users.length && process.env.ADMIN_CIN) {
   const u = createUser({ name: process.env.ADMIN_NAME || 'Administrateur', cin: process.env.ADMIN_CIN, role: 'admin' });
   if (process.env.ADMIN_PASSWORD) { u.passwordHash = hashPassword(process.env.ADMIN_PASSWORD); save(); }
   console.log('Compte administrateur créé pour', u.name);
+}
+
+// Démo Vercel : catalogue des 25 cours OFPPT (métadonnées + liens sources,
+// sans les PDF dans Git) pour que la bibliothèque ne démarre pas vide.
+if (process.env.VERCEL && !db.documents.length) {
+  try {
+    const idx = fs.readFileSync(path.join(ROOT, 'lessons', 'INDEX.md'), 'utf8');
+    const branchOf = f => /Réseaux/.test(f) ? 'reseaux' : /Infographie|Digital Design/.test(f) ? 'infographie'
+      : /Gestion|Commerce|Marketing/.test(f) ? 'gestion' : /Intelligence Artificielle/.test(f) ? 'ia'
+      : /Développement Digital/.test(f) ? 'devdigital' : null;
+    for (const line of idx.split('\n')) {
+      const c = line.split('|').map(x => x.trim());
+      if (c.length < 7 || !/^https?:\/\//.test(c[6]) || c[1] === 'Titre') continue;
+      const branch = branchOf(c[2]); if (!branch) continue;
+      const size = parseFloat((c[5].match(/([\d.]+) Mo/) || [])[1] || 0);
+      db.documents.push({ id: db.nextDocId++, title: c[1], branch,
+        module: c[3] === '—' ? null : c[3], description: c[2],
+        fileName: (c[4].match(/`([^`]+)`/) || [])[1]?.split('/').pop() || 'cours.pdf',
+        mimeType: 'application/pdf', sizeBytes: Math.round(size * 1048576),
+        authorId: 0, authorName: 'OFPPT', authorRole: 'administration', downloads: 0,
+        createdAt: new Date().toISOString(), file: null, sourceUrl: c[6],
+        text: c[1] + ' ' + c[2] + ' ' + c[3] });
+    }
+    if (db.documents.length) { save(); console.log('Catalogue démo :', db.documents.length, 'cours'); }
+  } catch (e) { console.log('Catalogue démo non chargé :', e.message); }
 }
 
 function send(res, code, obj) {
@@ -228,7 +256,7 @@ const routes = {
     const d = db.documents.find(x => x.id === Number(p.id));
     if (!d) return send(res, 404, { error: 'Document introuvable' });
     if (u.role !== 'admin' && d.authorId !== u.id) return send(res, 403, { error: 'Suppression réservée à l\'auteur ou à l\'administrateur' });
-    try { fs.unlinkSync(path.join(UPLOADS, d.file)); } catch { /* déjà absent */ }
+    try { if (d.file) fs.unlinkSync(path.join(UPLOADS, d.file)); } catch { /* déjà absent */ }
     db.documents = db.documents.filter(x => x.id !== d.id); save();
     send(res, 200, { ok: true });
   },
@@ -268,7 +296,7 @@ const routes = {
 };
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
-const server = http.createServer(async (req, res) => {
+const handler = async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
     const pathname = decodeURIComponent(url.pathname);
@@ -281,6 +309,7 @@ const server = http.createServer(async (req, res) => {
       const d = db.documents.find(x => x.id === Number(fileMatch[1]));
       if (!d || (u.role === 'stagiaire' && d.branch === 'administration')) return send(res, 404, { error: 'Document introuvable' });
       if (url.searchParams.get('download')) { d.downloads++; save(); }
+      if (!d.file && d.sourceUrl) { res.writeHead(302, { Location: d.sourceUrl }); return res.end(); }
       const fp = path.join(UPLOADS, d.file);
       if (!fs.existsSync(fp)) return send(res, 404, { error: 'Fichier absent' });
       res.writeHead(200, { 'Content-Type': d.mimeType,
@@ -308,6 +337,7 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': MIME[path.extname(fp)] || 'application/octet-stream' });
     fs.createReadStream(fp).pipe(res);
   } catch (e) { send(res, 500, { error: e.message }); }
-});
+};
+const server = http.createServer(handler);
 if (require.main === module) server.listen(PORT, () => console.log(`IDOSR 201 : http://localhost:${PORT}`));
-module.exports = { server };
+module.exports = { server, handler };

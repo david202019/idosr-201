@@ -139,14 +139,25 @@ déjà créés dans `data/` et `uploads/` sont conservés).
 npm test   # connexion nom + CIN, rôles, publication, assistant — de bout en bout
 ```
 
-## 🌐 Hébergement temporaire (démo, ~1 semaine)
+## 🌐 Hébergement temporaire sur Vercel (démo, ~1 semaine)
 
-Le projet peut être hébergé gratuitement et temporairement sur **Hugging Face Spaces**
-(Docker, sans carte bancaire) : créez un Space avec le SDK **Docker**, poussez ce dépôt
-dedans, le `Dockerfile` fourni lance le serveur sur le port 7860. Définissez les secrets
-`ADMIN_NAME` et `ADMIN_CIN` dans les réglages du Space pour créer le compte administrateur.
-Attention : le stockage gratuit est éphémère — comptes et documents publiés sont perdus au
-redémarrage du Space ; c'est adapté à une démo, pas à la production de l'institut.
+Le projet est adapté à l'offre gratuite de **Vercel** (serverless, `api/index.js` +
+`vercel.json`) :
+
+1. Sur [vercel.com](https://vercel.com), connectez-vous avec GitHub et importez ce dépôt
+   (**Add New → Project**), sans changer les réglages de build.
+2. Dans **Environment Variables**, ajoutez `ADMIN_NAME` (nom complet de l'administrateur)
+   et `ADMIN_CIN` (son CIN, mot de passe initial).
+3. **Deploy** : Vercel donne une URL publique `https://….vercel.app` à partager.
+4. Après la semaine de démo, supprimez le projet dans **Settings → Delete Project**.
+
+Limites honnêtes de la démo : le stockage Vercel est éphémère (`/tmp`) — comptes créés,
+sessions et documents publiés peuvent disparaître à chaque redéploiement ou nouvelle
+instance ; le compte administrateur est recréé depuis les variables d'environnement.
+La bibliothèque démarre avec le catalogue des 25 cours OFPPT (liens vers les PDF sources,
+assistant limité aux métadonnées pour ces cours). La publication de gros fichiers est
+limitée par Vercel (~4,5 Mo par requête). Pour l'institut, hébergez `node server.js`
+sur un serveur classique avec disque persistant.
 
 ## 🔐 Sécurité
 
