@@ -15,7 +15,7 @@ const UPLOADS = path.join(ROOT, 'uploads');
 const PUBLIC = path.join(ROOT, 'public');
 const PORT = process.env.PORT || 3000;
 const MAX_FILE = 25 * 1024 * 1024;
-const BRANCHES = ['reseaux', 'infographie', 'gestion', 'ia', 'administration'];
+const BRANCHES = ['reseaux', 'infographie', 'gestion', 'ia', 'devdigital', 'administration'];
 const ROLES = ['admin', 'formateur', 'administration', 'stagiaire'];
 
 fs.mkdirSync(UPLOADS, { recursive: true });
@@ -36,6 +36,9 @@ function checkPassword(pw, stored) {
   return crypto.timingSafeEqual(calc, Buffer.from(hash, 'hex'));
 }
 const normCin = c => String(c || '').trim().toUpperCase();
+// Nom complet insensible à la casse, aux accents et aux espaces multiples.
+const normName = n => String(n || '').trim().replace(/\s+/g, ' ').toLowerCase()
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 function publicUser(u) {
   return u && { id: u.id, name: u.name, cin: u.cin, role: u.role, branch: u.branch || null, phone: u.phone || null, email: u.email || null };
 }
@@ -119,19 +122,14 @@ async function aiAnswer(question, context, imageDataUrl) {
 
 /* ---------- Routes API ---------- */
 const routes = {
-  'GET /api/setup-status': (req, res) => send(res, 200, { needsSetup: db.users.length === 0 }),
-  'POST /api/setup-admin': async (req, res) => {
-    if (db.users.length) return send(res, 409, { error: 'Administrateur déjà créé' });
-    const { name, cin } = await readBody(req);
-    if (!name || !normCin(cin)) return send(res, 400, { error: 'Nom et CIN requis' });
-    const u = createUser({ name, cin, role: 'admin' });
-    send(res, 201, { token: newSession(u), user: publicUser(u) });
-  },
+  // Connexion unique : nom complet + mot de passe (initialement le CIN).
   'POST /api/login': async (req, res) => {
-    const { cin, password } = await readBody(req);
-    const u = db.users.find(x => x.cin === normCin(cin));
-    if (!u || !checkPassword(String(password || ''), u.passwordHash))
-      return send(res, 401, { error: 'CIN ou mot de passe incorrect' });
+    const { name, password } = await readBody(req);
+    const pw = String(password || '');
+    const candidates = db.users.filter(x => normName(x.name) === normName(name));
+    // Le mot de passe initial est le CIN : accepté en majuscules ou minuscules.
+    const u = candidates.find(x => checkPassword(pw, x.passwordHash) || checkPassword(normCin(pw), x.passwordHash));
+    if (!u) return send(res, 401, { error: 'Nom complet ou mot de passe (CIN) incorrect' });
     send(res, 200, { token: newSession(u), user: publicUser(u) });
   },
   'POST /api/logout': (req, res) => {
@@ -178,6 +176,7 @@ const routes = {
     const { name, cin, role, branch } = await readBody(req);
     if (!name || !normCin(cin) || !ROLES.includes(role)) return send(res, 400, { error: 'Nom, CIN et rôle valides requis' });
     if (db.users.some(x => x.cin === normCin(cin))) return send(res, 409, { error: 'Ce CIN existe déjà' });
+    if (db.users.some(x => normName(x.name) === normName(name))) return send(res, 409, { error: 'Ce nom complet existe déjà (la connexion se fait par le nom)' });
     send(res, 201, { user: publicUser(createUser({ name, cin, role, branch })) });
   },
   'DELETE /api/users/:id': (req, res, p) => {

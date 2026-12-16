@@ -27,12 +27,16 @@ le bon cours, dans la langue de l'utilisateur.
 
 ## ✨ Fonctionnalités
 
-- **Connexion par CIN** : page de connexion séparée, l'identifiant est le CIN du stagiaire
-  et le mot de passe initial est le même CIN (mots de passe hachés avec scrypt).
+- **Connexion par nom complet + CIN** : un seul formulaire de connexion — premier champ :
+  le **nom complet** (insensible à la casse et aux espaces), deuxième champ : le mot de
+  passe, qui est initialement le **CIN** de l'utilisateur (mots de passe hachés avec scrypt).
+  Seul lien sous le formulaire : « Mot de passe oublié ? ».
 - **Rôles** : l'administrateur (le directeur à la remise du projet) ajoute stagiaires,
   formateurs et administration par leur CIN depuis le tableau de bord.
-- **Publication réservée** à l'administrateur et aux formateurs — les stagiaires lisent et
-  téléchargent uniquement, et ne voient que leur propre interface (pas de section administration).
+- **Interfaces selon le rôle** : le stagiaire voit Bibliothèque, Assistant et Mon compte ;
+  le formateur voit en plus Publier ; l'administrateur voit tout, dont Comptes & CIN.
+  La publication est réservée à l'administrateur et aux formateurs (vérifié côté serveur) —
+  les stagiaires lisent et téléchargent uniquement.
 - **Bibliothèque** : recherche, filtre par filière, lecture PDF intégrée, téléchargement,
   PDF / présentations / documents / photos jusqu'à 25 Mo.
 - **Assistant intelligent** : répond dans toutes les langues, uniquement depuis le texte des
@@ -61,9 +65,10 @@ idosr-201/
 ├── lib/pdf.js           # Extraction de texte PDF (pour l'assistant)
 ├── public/              # Interface : index.html, style.css, app.js
 ├── scripts/
-│   ├── import-lessons.js  # Import en masse des cours depuis lessons/
+│   ├── import-lessons.js  # Télécharge + importe les 25 cours OFPPT catalogués
+│   ├── create-admin.js    # Crée l'administrateur depuis le terminal
 │   └── smoke-test.js      # Test de bout en bout
-├── lessons/INDEX.md     # Catalogue des 20 cours OFPPT (liens sources)
+├── lessons/INDEX.md     # Catalogue des 25 cours OFPPT (liens sources)
 ├── data/                # Base JSON (créée au premier démarrage, non versionnée)
 └── uploads/             # Documents publiés (non versionnés)
 ```
@@ -84,12 +89,18 @@ node server.js
 # → http://localhost:3000
 ```
 
-Au premier démarrage, créez le compte administrateur depuis la page de connexion
-(nom + CIN), ou définissez-le par variables d'environnement :
+Il n'y a **aucun formulaire de création de compte** sur la page de connexion. Le premier
+administrateur se crée depuis le terminal (ou par variables d'environnement au premier
+démarrage) :
 
 ```bash
-ADMIN_NAME="Oussama" ADMIN_CIN="VOTRE_CIN" PORT=3000 node server.js
+node scripts/create-admin.js "Nom complet" VOTRE_CIN
+# ou : ADMIN_NAME="Nom complet" ADMIN_CIN="VOTRE_CIN" node server.js
 ```
+
+Connexion ensuite : **nom complet** dans le premier champ, **CIN** comme mot de passe.
+L'administrateur ajoute ensuite stagiaires et formateurs (nom complet + CIN + rôle)
+depuis « Comptes & CIN » ; chacun se connecte de la même façon.
 
 Variables optionnelles (voir `.env.example`) : `PORT`, `ADMIN_NAME`, `ADMIN_CIN`,
 `ADMIN_PASSWORD`, `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`.
@@ -98,16 +109,34 @@ Variables optionnelles (voir `.env.example`) : `PORT`, `ADMIN_NAME`, `ADMIN_CIN`
 
 Les 25 cours collectés (5 Réseaux, 4 Infographie, 6 Gestion, 5 IA, 5 Développement Digital) sont catalogués dans
 [`lessons/INDEX.md`](lessons/INDEX.md) avec leurs liens sources. Les PDF ne sont pas
-versionnés dans Git ; placez-les dans `lessons/<filiere>/` puis :
+versionnés dans Git (c'est pourquoi la bibliothèque démarre vide) : une seule commande
+les télécharge depuis leurs URLs sources et les importe dans la bibliothèque
+(serveur arrêté, puis relancez-le) :
 
 ```bash
-ADMIN_CIN=... node scripts/import-lessons.js
+node scripts/import-lessons.js   # idempotent : relançable sans doublons
+node server.js
 ```
+
+### Termux (téléphone)
+
+```bash
+pkg install -y git nodejs
+git clone https://github.com/david202019/idosr-201.git
+cd idosr-201
+node scripts/create-admin.js "Nom complet" VOTRE_CIN
+node scripts/import-lessons.js
+node server.js
+# puis ouvrir http://localhost:3000 dans Chrome
+```
+
+Mise à jour : `git pull`, puis relancer `node server.js` (les comptes et documents
+déjà créés dans `data/` et `uploads/` sont conservés).
 
 ### Tester
 
 ```bash
-npm test   # connexion CIN, rôles, publication, assistant — de bout en bout
+npm test   # connexion nom + CIN, rôles, publication, assistant — de bout en bout
 ```
 
 ## 🔐 Sécurité

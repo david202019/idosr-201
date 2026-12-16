@@ -1,14 +1,14 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const I18N = {
-  fr: { logout:'Déconnexion', loginTitle:'Connexion', loginHint:'Identifiant : votre CIN. Mot de passe initial : le même CIN.', password:'Mot de passe', enter:'Entrer', forgot:'Mot de passe oublié ?', setupHint:'Première configuration : créez le compte administrateur.', name:'Nom', setupBtn:"Créer l'administrateur", back:'Retour', forgotHint:"Entrez votre CIN et le téléphone marocain ou l'e-mail lié à votre compte.", contact:'Téléphone ou e-mail lié', newPassword:'Nouveau mot de passe', reset:'Réinitialiser', library:'Bibliothèque', assistant:'Assistant', publish:'Publier', accounts:'Comptes & CIN', myAccount:'Mon compte', search:'Rechercher un cours, un module…', allBranches:'Toutes les filières', ask:'Posez une question sur vos cours…', send:'Envoyer', title:'Titre', branch:'Filière', file:'Fichier (PDF, présentation, document, photo — 25 Mo max)', addAccount:'Ajouter un compte', role:'Rôle', add:'Ajouter', accountHint:"Liez un téléphone marocain ou un e-mail personnel pour pouvoir changer votre mot de passe via « Mot de passe oublié ? ».", phone:'Téléphone (Maroc)', save:'Enregistrer', by:'Projet réalisé par', read:'Lire', download:'Télécharger', del:'Supprimer', hello:'Bonjour ! Posez-moi une question sur les cours publiés, demandez un résumé, ou joignez une image / un PDF.' },
-  ar: { logout:'تسجيل الخروج', loginTitle:'تسجيل الدخول', loginHint:'المعرف: CIN ديالك. كلمة السر الأولى: نفس CIN.', password:'كلمة السر', enter:'دخول', forgot:'نسيت كلمة السر؟', setupHint:'الإعداد الأول: صايب حساب الأدمن.', name:'الاسم', setupBtn:'إنشاء الأدمن', back:'رجوع', forgotHint:'دخل CIN ورقم الهاتف المغربي أو الإيميل المرتبط بحسابك.', contact:'الهاتف أو الإيميل المرتبط', newPassword:'كلمة سر جديدة', reset:'إعادة تعيين', library:'المكتبة', assistant:'المساعد', publish:'نشر', accounts:'الحسابات وCIN', myAccount:'حسابي', search:'قلب على درس أو موديل…', allBranches:'كل الشعب', ask:'سول على الدروس ديالك…', send:'إرسال', title:'العنوان', branch:'الشعبة', file:'الملف (PDF، عرض، وثيقة، صورة — 25Mo كحد أقصى)', addAccount:'إضافة حساب', role:'الدور', add:'إضافة', accountHint:'ربط رقم هاتف مغربي أو إيميل شخصي باش تقدر تبدل كلمة السر من «نسيت كلمة السر؟».', phone:'الهاتف (المغرب)', save:'حفظ', by:'مشروع من إنجاز', read:'قراءة', download:'تحميل', del:'حذف', hello:'سلام! سولني على الدروس المنشورة، طلب تلخيص، أو صيفط صورة / PDF.' },
-  en: { logout:'Log out', loginTitle:'Log in', loginHint:'Identifier: your CIN. Initial password: the same CIN.', password:'Password', enter:'Enter', forgot:'Forgot password?', setupHint:'First setup: create the administrator account.', name:'Name', setupBtn:'Create administrator', back:'Back', forgotHint:'Enter your CIN and the Moroccan phone or e-mail linked to your account.', contact:'Linked phone or e-mail', newPassword:'New password', reset:'Reset', library:'Library', assistant:'Assistant', publish:'Publish', accounts:'Accounts & CIN', myAccount:'My account', search:'Search a course, a module…', allBranches:'All branches', ask:'Ask a question about your courses…', send:'Send', title:'Title', branch:'Branch', file:'File (PDF, presentation, document, photo — 25 MB max)', addAccount:'Add an account', role:'Role', add:'Add', accountHint:'Link a Moroccan phone or personal e-mail so you can change your password via “Forgot password?”.', phone:'Phone (Morocco)', save:'Save', by:'Project by', read:'Read', download:'Download', del:'Delete', hello:'Hello! Ask me about the published courses, request a summary, or attach an image / PDF.' }
+  fr: { logout:'Déconnexion', loginTitle:'Connexion', loginHint:'Entrez votre nom complet, et votre CIN comme mot de passe.', fullName:'Nom complet', password:'Mot de passe (CIN)', enter:'Entrer', forgot:'Mot de passe oublié ?', name:'Nom', back:'Retour', forgotHint:"Entrez votre CIN et le téléphone marocain ou l'e-mail lié à votre compte.", contact:'Téléphone ou e-mail lié', newPassword:'Nouveau mot de passe', reset:'Réinitialiser', library:'Bibliothèque', assistant:'Assistant', publish:'Publier', accounts:'Comptes & CIN', myAccount:'Mon compte', search:'Rechercher un cours, un module…', allBranches:'Toutes les filières', ask:'Posez une question sur vos cours…', send:'Envoyer', title:'Titre', branch:'Filière', file:'Fichier (PDF, présentation, document, photo — 25 Mo max)', addAccount:'Ajouter un compte', role:'Rôle', add:'Ajouter', accountHint:"Liez un téléphone marocain ou un e-mail personnel pour pouvoir changer votre mot de passe via « Mot de passe oublié ? ».", phone:'Téléphone (Maroc)', save:'Enregistrer', by:'Projet réalisé par', read:'Lire', download:'Télécharger', del:'Supprimer', hello:'Bonjour ! Posez-moi une question sur les cours publiés, demandez un résumé, ou joignez une image / un PDF.' },
+  ar: { logout:'تسجيل الخروج', loginTitle:'تسجيل الدخول', loginHint:'دخل الاسم الكامل ديالك، وCIN ديالك ككلمة سر.', fullName:'الاسم الكامل', password:'كلمة السر (CIN)', enter:'دخول', forgot:'نسيت كلمة السر؟', name:'الاسم', back:'رجوع', forgotHint:'دخل CIN ورقم الهاتف المغربي أو الإيميل المرتبط بحسابك.', contact:'الهاتف أو الإيميل المرتبط', newPassword:'كلمة سر جديدة', reset:'إعادة تعيين', library:'المكتبة', assistant:'المساعد', publish:'نشر', accounts:'الحسابات وCIN', myAccount:'حسابي', search:'قلب على درس أو موديل…', allBranches:'كل الشعب', ask:'سول على الدروس ديالك…', send:'إرسال', title:'العنوان', branch:'الشعبة', file:'الملف (PDF، عرض، وثيقة، صورة — 25Mo كحد أقصى)', addAccount:'إضافة حساب', role:'الدور', add:'إضافة', accountHint:'ربط رقم هاتف مغربي أو إيميل شخصي باش تقدر تبدل كلمة السر من «نسيت كلمة السر؟».', phone:'الهاتف (المغرب)', save:'حفظ', by:'مشروع من إنجاز', read:'قراءة', download:'تحميل', del:'حذف', hello:'سلام! سولني على الدروس المنشورة، طلب تلخيص، أو صيفط صورة / PDF.' },
+  en: { logout:'Log out', loginTitle:'Log in', loginHint:'Enter your full name, and your CIN as password.', fullName:'Full name', password:'Password (CIN)', enter:'Enter', forgot:'Forgot password?', name:'Name', back:'Back', forgotHint:'Enter your CIN and the Moroccan phone or e-mail linked to your account.', contact:'Linked phone or e-mail', newPassword:'New password', reset:'Reset', library:'Library', assistant:'Assistant', publish:'Publish', accounts:'Accounts & CIN', myAccount:'My account', search:'Search a course, a module…', allBranches:'All branches', ask:'Ask a question about your courses…', send:'Send', title:'Title', branch:'Branch', file:'File (PDF, presentation, document, photo — 25 MB max)', addAccount:'Add an account', role:'Role', add:'Add', accountHint:'Link a Moroccan phone or personal e-mail so you can change your password via “Forgot password?”.', phone:'Phone (Morocco)', save:'Save', by:'Project by', read:'Read', download:'Download', del:'Delete', hello:'Hello! Ask me about the published courses, request a summary, or attach an image / PDF.' }
 };
 let lang = localStorage.getItem('idosr-lang') || 'fr';
 let token = localStorage.getItem('idosr-token') || '';
 let me = null, documents = [];
-const BRANCH_LABEL = { reseaux:'Systèmes et Réseaux', infographie:'Infographie', gestion:'Gestion', ia:'Intelligence Artificielle', administration:'Administration' };
+const BRANCH_LABEL = { reseaux:'Systèmes et Réseaux', infographie:'Infographie', gestion:'Gestion', ia:'Intelligence Artificielle', devdigital:'Développement Digital', administration:'Administration' };
 
 function applyLang() {
   document.documentElement.lang = lang;
@@ -40,9 +40,16 @@ $('#show-forgot').onclick = () => show('screen-forgot');
 async function enterApp(user) {
   me = user;
   $('#who').textContent = `${user.name} · ${user.role} · CIN ${user.cin}`;
+  // Interface selon le rôle : stagiaire = Bibliothèque/Assistant/Mon compte ;
+  // formateur = + Publier ; administrateur = tout (dont Comptes & CIN).
   const canPub = ['admin', 'formateur', 'administration'].includes(user.role);
   $('#tab-publish').classList.toggle('hidden', !canPub);
   $('#tab-admin').classList.toggle('hidden', user.role !== 'admin');
+  const seeAdminSection = ['admin', 'administration'].includes(user.role);
+  $('#filter-administration').classList.toggle('hidden', !seeAdminSection);
+  $('#pub-administration').classList.toggle('hidden', !seeAdminSection);
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('active', x.dataset.tab === 'library'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('hidden', t.id !== 'tab-library'));
   $('#acc-phone').value = user.phone || ''; $('#acc-email').value = user.email || '';
   show('screen-app');
   await loadDocuments();
@@ -52,13 +59,7 @@ async function enterApp(user) {
 $('#login-form').onsubmit = async e => {
   e.preventDefault(); $('#login-error').textContent = '';
   try {
-    const j = await api('/api/login', { method: 'POST', body: JSON.stringify({ cin: $('#login-cin').value, password: $('#login-password').value }) });
-    token = j.token; localStorage.setItem('idosr-token', token); enterApp(j.user);
-  } catch (err) { $('#login-error').textContent = err.message; }
-};
-$('#setup-btn').onclick = async () => {
-  try {
-    const j = await api('/api/setup-admin', { method: 'POST', body: JSON.stringify({ name: $('#setup-name').value, cin: $('#login-cin').value }) });
+    const j = await api('/api/login', { method: 'POST', body: JSON.stringify({ name: $('#login-name').value, password: $('#login-password').value }) });
     token = j.token; localStorage.setItem('idosr-token', token); enterApp(j.user);
   } catch (err) { $('#login-error').textContent = err.message; }
 };
@@ -181,8 +182,6 @@ $('#chat-form').onsubmit = async e => {
 
 (async () => {
   applyLang();
-  const st = await api('/api/setup-status').catch(() => ({}));
-  if (st.needsSetup) $('#setup-box').classList.remove('hidden');
   if (token) {
     const j = await api('/api/me').catch(() => ({}));
     if (j.user) return enterApp(j.user);
