@@ -139,6 +139,15 @@ déjà créés dans `data/` et `uploads/` sont conservés).
 npm test   # connexion nom + CIN, rôles, publication, assistant — de bout en bout
 ```
 
+## 🌐 Hébergement temporaire (démo, ~1 semaine)
+
+Le projet peut être hébergé gratuitement et temporairement sur **Hugging Face Spaces**
+(Docker, sans carte bancaire) : créez un Space avec le SDK **Docker**, poussez ce dépôt
+dedans, le `Dockerfile` fourni lance le serveur sur le port 7860. Définissez les secrets
+`ADMIN_NAME` et `ADMIN_CIN` dans les réglages du Space pour créer le compte administrateur.
+Attention : le stockage gratuit est éphémère — comptes et documents publiés sont perdus au
+redémarrage du Space ; c'est adapté à une démo, pas à la production de l'institut.
+
 ## 🔐 Sécurité
 
 - Mots de passe hachés (scrypt + sel), sessions par jeton, aucun identifiant réel dans le code.

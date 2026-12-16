@@ -1,0 +1,6 @@
+.git
+data
+uploads
+lessons/*.pdf
+lessons/**/*.pdf
+node_modules
