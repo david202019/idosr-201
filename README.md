@@ -52,22 +52,6 @@ le bon cours, dans la langue de l'utilisateur.
 | Administration | ✅ | ✅ | ❌ | ✅ |
 | Stagiaire | ✅ | ❌ | ❌ | ❌ (invisible) |
 
-## 🛠️ Langages et outils utilisés
-
-| Partie | Langage / outil | Rôle |
-|---|---|---|
-| Backend | **JavaScript (Node.js ≥ 18)** | Serveur HTTP, API REST, authentification par CIN, gestion des rôles |
-| Frontend | **HTML5, CSS3, JavaScript** | Interface FR / العربية / EN, mode sombre/clair, design façon chat, responsive desktop et mobile |
-| Données | **JSON** + système de fichiers | Comptes, sessions et catalogue des documents ; fichiers publiés dans `uploads/` |
-| Documents | **PDF** (extraction de texte maison, `lib/pdf.js`) | Lecture intégrée et texte extrait pour l'assistant intelligent |
-| Sécurité | **scrypt** (module `crypto` de Node.js) | Hachage des mots de passe avec sel, sessions par jeton |
-| Assistant | **API compatible OpenAI** (optionnelle, `AI_API_KEY`) | Réponses et analyse d'images ancrées dans les documents ; sans clé, réponses extractives |
-| Versionnement | **Git / GitHub** | Hébergement du code source et suivi des versions |
-| Tests | **Node.js** (`scripts/smoke-test.js`) | Test de bout en bout : connexion, rôles, publication, assistant |
-
-Aucune dépendance externe : le projet tourne avec la bibliothèque standard de Node.js
-uniquement, sans `npm install`, ce qui simplifie l'hébergement par les formateurs.
-
 ## 🏗️ Architecture
 
 ```
@@ -137,3 +121,5 @@ npm test   # connexion CIN, rôles, publication, assistant — de bout en bout
 **Oussama — [@s7_osly](https://instagram.com/s7_osly)**
 Stagiaire IDOSR, ISTAG-YM (OFPPT). Projet PFE/PFA : aider les stagiaires à retrouver,
 lire et comprendre leurs cours depuis un seul endroit.
+
+**Languages** : `JavaScript` · `HTML` · `CSS` · `Node.js` · `JSON` · `Git`
