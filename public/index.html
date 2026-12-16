@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDOSR 201 — Bibliothèque numérique ISTAG-YM</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">📚</span><div><strong>IDOSR 201</strong><small>ISTAG-YM</small></div></div>
+  <div class="head-actions">
+    <select id="lang" aria-label="Langue"><option value="fr">Français</option><option value="ar">العربية</option><option value="en">English</option></select>
+    <button id="theme" class="ghost" title="Sombre / Clair">🌙</button>
+    <button id="logout" class="ghost hidden" data-i18n="logout">Déconnexion</button>
+  </div>
+</header>
+
+<main>
+  <!-- Connexion -->
+  <section id="screen-login" class="screen">
+    <form id="login-form" class="card narrow">
+      <h1 data-i18n="loginTitle">Connexion</h1>
+      <p class="muted" data-i18n="loginHint">Identifiant : votre CIN. Mot de passe initial : le même CIN.</p>
+      <label>CIN<input id="login-cin" required autocomplete="username" placeholder="CIN"></label>
+      <label><span data-i18n="password">Mot de passe</span><input id="login-password" type="password" required autocomplete="current-password"></label>
+      <p id="login-error" class="error"></p>
+      <button class="primary" data-i18n="enter">Entrer</button>
+      <button type="button" id="show-forgot" class="link" data-i18n="forgot">Mot de passe oublié ?</button>
+      <div id="setup-box" class="hidden">
+        <hr><p class="muted" data-i18n="setupHint">Première configuration : créez le compte administrateur.</p>
+        <label><span data-i18n="name">Nom</span><input id="setup-name"></label>
+        <button type="button" id="setup-btn" class="primary" data-i18n="setupBtn">Créer l'administrateur</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Mot de passe oublié -->
+  <section id="screen-forgot" class="screen hidden">
+    <form id="forgot-form" class="card narrow">
+      <button type="button" class="back" data-back>← <span data-i18n="back">Retour</span></button>
+      <h1 data-i18n="forgot">Mot de passe oublié ?</h1>
+      <p class="muted" data-i18n="forgotHint">Entrez votre CIN et le téléphone marocain ou l'e-mail lié à votre compte.</p>
+      <label>CIN<input id="forgot-cin" required></label>
+      <label><span data-i18n="contact">Téléphone ou e-mail lié</span><input id="forgot-contact" required></label>
+      <label><span data-i18n="newPassword">Nouveau mot de passe</span><input id="forgot-password" type="password" required></label>
+      <p id="forgot-msg" class="error"></p>
+      <button class="primary" data-i18n="reset">Réinitialiser</button>
+    </form>
+  </section>
+
+  <!-- Application -->
+  <section id="screen-app" class="screen hidden">
+    <nav id="tabs">
+      <button data-tab="library" class="active" data-i18n="library">Bibliothèque</button>
+      <button data-tab="assistant" data-i18n="assistant">Assistant</button>
+      <button data-tab="publish" id="tab-publish" data-i18n="publish">Publier</button>
+      <button data-tab="admin" id="tab-admin" data-i18n="accounts">Comptes &amp; CIN</button>
+      <button data-tab="account" data-i18n="myAccount">Mon compte</button>
+    </nav>
+    <p id="who" class="muted"></p>
+
+    <div id="tab-library" class="tab">
+      <div class="row">
+        <input id="search" type="search" data-i18n-ph="search" placeholder="Rechercher un cours, un module…">
+        <select id="branch-filter">
+          <option value="" data-i18n="allBranches">Toutes les filières</option>
+          <option value="reseaux">Systèmes et Réseaux</option>
+          <option value="infographie">Infographie</option>
+          <option value="gestion">Gestion</option>
+          <option value="ia">Intelligence Artificielle</option>
+          <option value="administration">Administration</option>
+        </select>
+      </div>
+      <div id="documents" class="grid"></div>
+      <div id="reader" class="hidden">
+        <button class="back" id="reader-back">← <span data-i18n="back">Retour</span></button>
+        <h2 id="reader-title"></h2>
+        <iframe id="reader-frame" title="Document"></iframe>
+      </div>
+    </div>
+
+    <div id="tab-assistant" class="tab hidden">
+      <div id="chat"></div>
+      <form id="chat-form" class="row">
+        <label class="attach" title="Image / PDF">📎<input id="chat-file" type="file" accept="image/*,application/pdf" hidden></label>
+        <input id="chat-input" data-i18n-ph="ask" placeholder="Posez une question sur vos cours…">
+        <button class="primary" data-i18n="send">Envoyer</button>
+      </form>
+      <p id="chat-file-name" class="muted"></p>
+    </div>
+
+    <div id="tab-publish" class="tab hidden">
+      <form id="publish-form" class="card">
+        <h2 data-i18n="publish">Publier</h2>
+        <label><span data-i18n="title">Titre</span><input id="pub-title" required></label>
+        <label><span data-i18n="branch">Filière</span>
+          <select id="pub-branch">
+            <option value="reseaux">Systèmes et Réseaux</option>
+            <option value="infographie">Infographie</option>
+            <option value="gestion">Gestion (Entreprises / Commerciale / Marketing)</option>
+            <option value="ia">Intelligence Artificielle</option>
+            <option value="administration">Administration</option>
+          </select></label>
+        <label>Module<input id="pub-module" placeholder="M201"></label>
+        <label>Description<textarea id="pub-desc" rows="2"></textarea></label>
+        <label><span data-i18n="file">Fichier (PDF, présentation, document, photo — 25 Mo max)</span>
+          <input id="pub-file" type="file" required></label>
+        <p id="pub-msg" class="error"></p>
+        <button class="primary" data-i18n="publish">Publier</button>
+      </form>
+    </div>
+
+    <div id="tab-admin" class="tab hidden">
+      <form id="user-form" class="card">
+        <h2 data-i18n="addAccount">Ajouter un compte</h2>
+        <label><span data-i18n="name">Nom</span><input id="user-name" required></label>
+        <label>CIN<input id="user-cin" required></label>
+        <label><span data-i18n="role">Rôle</span>
+          <select id="user-role">
+            <option value="stagiaire">Stagiaire</option>
+            <option value="formateur">Formateur</option>
+            <option value="administration">Administration</option>
+            <option value="admin">Administrateur</option>
+          </select></label>
+        <p id="user-msg" class="error"></p>
+        <button class="primary" data-i18n="add">Ajouter</button>
+      </form>
+      <div id="users" class="grid"></div>
+    </div>
+
+    <div id="tab-account" class="tab hidden">
+      <form id="account-form" class="card">
+        <h2 data-i18n="myAccount">Mon compte</h2>
+        <p class="muted" data-i18n="accountHint">Liez un téléphone marocain ou un e-mail personnel pour pouvoir changer votre mot de passe via « Mot de passe oublié ? ».</p>
+        <label><span data-i18n="phone">Téléphone (Maroc)</span><input id="acc-phone" placeholder="+2126…"></label>
+        <label>E-mail<input id="acc-email" type="email"></label>
+        <label><span data-i18n="newPassword">Nouveau mot de passe</span><input id="acc-password" type="password"></label>
+        <p id="acc-msg" class="error"></p>
+        <button class="primary" data-i18n="save">Enregistrer</button>
+      </form>
+    </div>
+  </section>
+</main>
+<footer>IDOSR 201 · ISTAG-YM · <span data-i18n="by">Projet réalisé par</span> Oussama (<a href="https://instagram.com/s7_osly">@s7_osly</a>)</footer>
+<script src="app.js"></script>
+</body>
+</html>

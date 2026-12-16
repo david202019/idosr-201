@@ -1,0 +1,9 @@
+node_modules/
+data/db.json
+uploads/*
+!uploads/.gitkeep
+data/*
+!data/.gitkeep
+.env
+*.log
+lessons/**/*.pdf
