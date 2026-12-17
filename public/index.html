@@ -23,7 +23,7 @@
       <h1 data-i18n="loginTitle">Connexion</h1>
       <p class="muted" data-i18n="loginHint">Entrez votre nom complet, et votre CIN comme mot de passe.</p>
       <label><span data-i18n="fullName">Nom complet</span><input id="login-name" required autocomplete="username" placeholder="Nom complet"></label>
-      <label><span data-i18n="password">Mot de passe (CIN)</span><input id="login-password" type="password" required autocomplete="current-password" placeholder="CIN"></label>
+      <label><span data-i18n="password">Mot de passe (CIN)</span><span class="password-wrap"><input id="login-password" type="password" required autocomplete="current-password" placeholder="CIN"><button type="button" class="toggle-password" data-target="login-password" aria-label="Afficher le mot de passe" aria-pressed="false" title="Afficher le mot de passe">👁️</button></span></label>
       <p id="login-error" class="error"></p>
       <button class="primary" data-i18n="enter">Entrer</button>
       <button type="button" id="show-forgot" class="link" data-i18n="forgot">Mot de passe oublié ?</button>
@@ -38,7 +38,7 @@
       <p class="muted" data-i18n="forgotHint">Entrez votre CIN et le téléphone marocain ou l'e-mail lié à votre compte.</p>
       <label>CIN<input id="forgot-cin" required></label>
       <label><span data-i18n="contact">Téléphone ou e-mail lié</span><input id="forgot-contact" required></label>
-      <label><span data-i18n="newPassword">Nouveau mot de passe</span><input id="forgot-password" type="password" required></label>
+      <label><span data-i18n="newPassword">Nouveau mot de passe</span><span class="password-wrap"><input id="forgot-password" type="password" required autocomplete="new-password"><button type="button" class="toggle-password" data-target="forgot-password" aria-label="Afficher le mot de passe" aria-pressed="false" title="Afficher le mot de passe">👁️</button></span></label>
       <p id="forgot-msg" class="error"></p>
       <button class="primary" data-i18n="reset">Réinitialiser</button>
     </form>
@@ -141,7 +141,7 @@
         <p class="muted" data-i18n="accountHint">Liez un téléphone marocain ou un e-mail personnel pour pouvoir changer votre mot de passe via « Mot de passe oublié ? ».</p>
         <label><span data-i18n="phone">Téléphone (Maroc)</span><input id="acc-phone" placeholder="+2126…"></label>
         <label>E-mail<input id="acc-email" type="email"></label>
-        <label><span data-i18n="newPassword">Nouveau mot de passe</span><input id="acc-password" type="password"></label>
+        <label><span data-i18n="newPassword">Nouveau mot de passe</span><span class="password-wrap"><input id="acc-password" type="password" autocomplete="new-password"><button type="button" class="toggle-password" data-target="acc-password" aria-label="Afficher le mot de passe" aria-pressed="false" title="Afficher le mot de passe">👁️</button></span></label>
         <p id="acc-msg" class="error"></p>
         <button class="primary" data-i18n="save">Enregistrer</button>
       </form>

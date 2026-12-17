@@ -1,9 +1,9 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const I18N = {
-  fr: { logout:'Déconnexion', loginTitle:'Connexion', loginHint:'Entrez votre nom complet, et votre CIN comme mot de passe.', fullName:'Nom complet', password:'Mot de passe (CIN)', enter:'Entrer', forgot:'Mot de passe oublié ?', name:'Nom', back:'Retour', forgotHint:"Entrez votre CIN et le téléphone marocain ou l'e-mail lié à votre compte.", contact:'Téléphone ou e-mail lié', newPassword:'Nouveau mot de passe', reset:'Réinitialiser', library:'Bibliothèque', assistant:'Assistant', publish:'Publier', accounts:'Comptes & CIN', myAccount:'Mon compte', search:'Rechercher un cours, un module…', allBranches:'Toutes les filières', ask:'Posez une question sur vos cours…', send:'Envoyer', title:'Titre', branch:'Filière', file:'Fichier (PDF, présentation, document, photo — 25 Mo max)', addAccount:'Ajouter un compte', role:'Rôle', add:'Ajouter', accountHint:"Liez un téléphone marocain ou un e-mail personnel pour pouvoir changer votre mot de passe via « Mot de passe oublié ? ».", phone:'Téléphone (Maroc)', save:'Enregistrer', by:'Projet réalisé par', read:'Lire', download:'Télécharger', del:'Supprimer', clearChat:'Effacer la discussion', confirmClear:'Effacer toute votre discussion avec l\'assistant ?', hello:'Bonjour ! Posez-moi une question sur les cours publiés, demandez un résumé, ou joignez une image / un PDF.' },
-  ar: { logout:'تسجيل الخروج', loginTitle:'تسجيل الدخول', loginHint:'دخل الاسم الكامل ديالك، وCIN ديالك ككلمة سر.', fullName:'الاسم الكامل', password:'كلمة السر (CIN)', enter:'دخول', forgot:'نسيت كلمة السر؟', name:'الاسم', back:'رجوع', forgotHint:'دخل CIN ورقم الهاتف المغربي أو الإيميل المرتبط بحسابك.', contact:'الهاتف أو الإيميل المرتبط', newPassword:'كلمة سر جديدة', reset:'إعادة تعيين', library:'المكتبة', assistant:'المساعد', publish:'نشر', accounts:'الحسابات وCIN', myAccount:'حسابي', search:'قلب على درس أو موديل…', allBranches:'كل الشعب', ask:'سول على الدروس ديالك…', send:'إرسال', title:'العنوان', branch:'الشعبة', file:'الملف (PDF، عرض، وثيقة، صورة — 25Mo كحد أقصى)', addAccount:'إضافة حساب', role:'الدور', add:'إضافة', accountHint:'ربط رقم هاتف مغربي أو إيميل شخصي باش تقدر تبدل كلمة السر من «نسيت كلمة السر؟».', phone:'الهاتف (المغرب)', save:'حفظ', by:'مشروع من إنجاز', read:'قراءة', download:'تحميل', del:'حذف', clearChat:'مسح الشات', confirmClear:'تمسح الشات ديالك كامل مع المساعد؟', hello:'سلام! سولني على الدروس المنشورة، طلب تلخيص، أو صيفط صورة / PDF.' },
-  en: { logout:'Log out', loginTitle:'Log in', loginHint:'Enter your full name, and your CIN as password.', fullName:'Full name', password:'Password (CIN)', enter:'Enter', forgot:'Forgot password?', name:'Name', back:'Back', forgotHint:'Enter your CIN and the Moroccan phone or e-mail linked to your account.', contact:'Linked phone or e-mail', newPassword:'New password', reset:'Reset', library:'Library', assistant:'Assistant', publish:'Publish', accounts:'Accounts & CIN', myAccount:'My account', search:'Search a course, a module…', allBranches:'All branches', ask:'Ask a question about your courses…', send:'Send', title:'Title', branch:'Branch', file:'File (PDF, presentation, document, photo — 25 MB max)', addAccount:'Add an account', role:'Role', add:'Add', accountHint:'Link a Moroccan phone or personal e-mail so you can change your password via “Forgot password?”.', phone:'Phone (Morocco)', save:'Save', by:'Project by', read:'Read', download:'Download', del:'Delete', clearChat:'Clear chat', confirmClear:'Clear your whole chat with the assistant?', hello:'Hello! Ask me about the published courses, request a summary, or attach an image / PDF.' }
+  fr: { logout:'Déconnexion', loginTitle:'Connexion', loginHint:'Entrez votre nom complet, et votre CIN comme mot de passe.', fullName:'Nom complet', password:'Mot de passe (CIN)', enter:'Entrer', forgot:'Mot de passe oublié ?', name:'Nom', back:'Retour', forgotHint:"Entrez votre CIN et le téléphone marocain ou l'e-mail lié à votre compte.", contact:'Téléphone ou e-mail lié', newPassword:'Nouveau mot de passe', reset:'Réinitialiser', library:'Bibliothèque', assistant:'Assistant', publish:'Publier', accounts:'Comptes & CIN', myAccount:'Mon compte', search:'Rechercher un cours, un module…', allBranches:'Toutes les filières', ask:'Posez une question sur vos cours…', send:'Envoyer', title:'Titre', branch:'Filière', file:'Fichier (PDF, présentation, document, photo — 25 Mo max)', addAccount:'Ajouter un compte', role:'Rôle', add:'Ajouter', accountHint:"Liez un téléphone marocain ou un e-mail personnel pour pouvoir changer votre mot de passe via « Mot de passe oublié ? ».", phone:'Téléphone (Maroc)', save:'Enregistrer', by:'Projet réalisé par', read:'Lire', download:'Télécharger', del:'Supprimer', clearChat:'Effacer la discussion', confirmClear:'Effacer toute votre discussion avec l\'assistant ?', showPassword:'Afficher le mot de passe', hidePassword:'Masquer le mot de passe', hello:'Bonjour ! Posez-moi une question sur les cours publiés, demandez un résumé, ou joignez une image / un PDF.' },
+  ar: { logout:'تسجيل الخروج', loginTitle:'تسجيل الدخول', loginHint:'دخل الاسم الكامل ديالك، وCIN ديالك ككلمة سر.', fullName:'الاسم الكامل', password:'كلمة السر (CIN)', enter:'دخول', forgot:'نسيت كلمة السر؟', name:'الاسم', back:'رجوع', forgotHint:'دخل CIN ورقم الهاتف المغربي أو الإيميل المرتبط بحسابك.', contact:'الهاتف أو الإيميل المرتبط', newPassword:'كلمة سر جديدة', reset:'إعادة تعيين', library:'المكتبة', assistant:'المساعد', publish:'نشر', accounts:'الحسابات وCIN', myAccount:'حسابي', search:'قلب على درس أو موديل…', allBranches:'كل الشعب', ask:'سول على الدروس ديالك…', send:'إرسال', title:'العنوان', branch:'الشعبة', file:'الملف (PDF، عرض، وثيقة، صورة — 25Mo كحد أقصى)', addAccount:'إضافة حساب', role:'الدور', add:'إضافة', accountHint:'ربط رقم هاتف مغربي أو إيميل شخصي باش تقدر تبدل كلمة السر من «نسيت كلمة السر؟».', phone:'الهاتف (المغرب)', save:'حفظ', by:'مشروع من إنجاز', read:'قراءة', download:'تحميل', del:'حذف', clearChat:'مسح الشات', confirmClear:'تمسح الشات ديالك كامل مع المساعد؟', showPassword:'إظهار كلمة السر', hidePassword:'إخفاء كلمة السر', hello:'سلام! سولني على الدروس المنشورة، طلب تلخيص، أو صيفط صورة / PDF.' },
+  en: { logout:'Log out', loginTitle:'Log in', loginHint:'Enter your full name, and your CIN as password.', fullName:'Full name', password:'Password (CIN)', enter:'Enter', forgot:'Forgot password?', name:'Name', back:'Back', forgotHint:'Enter your CIN and the Moroccan phone or e-mail linked to your account.', contact:'Linked phone or e-mail', newPassword:'New password', reset:'Reset', library:'Library', assistant:'Assistant', publish:'Publish', accounts:'Accounts & CIN', myAccount:'My account', search:'Search a course, a module…', allBranches:'All branches', ask:'Ask a question about your courses…', send:'Send', title:'Title', branch:'Branch', file:'File (PDF, presentation, document, photo — 25 MB max)', addAccount:'Add an account', role:'Role', add:'Add', accountHint:'Link a Moroccan phone or personal e-mail so you can change your password via “Forgot password?”.', phone:'Phone (Morocco)', save:'Save', by:'Project by', read:'Read', download:'Download', del:'Delete', clearChat:'Clear chat', confirmClear:'Clear your whole chat with the assistant?', showPassword:'Show password', hidePassword:'Hide password', hello:'Hello! Ask me about the published courses, request a summary, or attach an image / PDF.' }
 };
 let lang = localStorage.getItem('idosr-lang') || 'fr';
 let token = localStorage.getItem('idosr-token') || '';
@@ -16,6 +16,7 @@ function applyLang() {
   $('#lang').value = lang;
   document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.dataset.i18n; if (I18N[lang][k]) el.textContent = I18N[lang][k]; });
   document.querySelectorAll('[data-i18n-ph]').forEach(el => { const k = el.dataset.i18nPh; if (I18N[lang][k]) el.placeholder = I18N[lang][k]; });
+  updatePasswordToggles();
   renderDocuments();
 }
 $('#lang').onchange = e => { lang = e.target.value; localStorage.setItem('idosr-lang', lang); applyLang(); };
@@ -23,6 +24,30 @@ const themeBtn = $('#theme');
 function applyTheme(t) { document.documentElement.dataset.theme = t; themeBtn.textContent = t === 'dark' ? '☀️' : '🌙'; localStorage.setItem('idosr-theme', t); }
 applyTheme(localStorage.getItem('idosr-theme') || 'dark');
 themeBtn.onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+
+// Bouton œil : afficher / masquer le mot de passe (connexion, mot de passe
+// oublié, changement dans Mon compte). Libellé accessible selon la langue.
+function updatePasswordToggles() {
+  document.querySelectorAll('.toggle-password').forEach(btn => {
+    const input = document.getElementById(btn.dataset.target);
+    if (!input) return;
+    const visible = input.type === 'text';
+    const label = I18N[lang][visible ? 'hidePassword' : 'showPassword'];
+    btn.setAttribute('aria-label', label);
+    btn.title = label;
+    btn.setAttribute('aria-pressed', String(visible));
+    btn.textContent = visible ? '🙈' : '👁️';
+  });
+}
+document.querySelectorAll('.toggle-password').forEach(btn => {
+  btn.onclick = () => {
+    const input = document.getElementById(btn.dataset.target);
+    if (!input) return;
+    input.type = input.type === 'password' ? 'text' : 'password';
+    updatePasswordToggles();
+    input.focus();
+  };
+});
 
 async function api(path, opts = {}) {
   const r = await fetch(path, { ...opts, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, ...(opts.headers || {}) } });
