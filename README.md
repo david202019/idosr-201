@@ -40,8 +40,12 @@ le bon cours, dans la langue de l'utilisateur.
 - **Bibliothèque** : recherche, filtre par filière, lecture PDF intégrée, téléchargement,
   PDF / présentations / documents / photos jusqu'à 25 Mo.
 - **Assistant intelligent** : répond dans toutes les langues, uniquement depuis le texte des
-  documents publiés (extrait automatiquement à la publication), explique et résume les leçons.
-  On peut aussi lui joindre une **image** à analyser ou un **PDF** à expliquer/résumer.
+  documents publiés (extrait automatiquement à la publication), explique et résume les leçons
+  (objectifs + points clés, ex. « شرح ليا درس M106 »). Pour le catalogue démo, le PDF source
+  est téléchargé et lu à la demande puis mis en cache. On peut aussi lui joindre une
+  **image** à analyser ou un **PDF** à expliquer/résumer.
+- **Discussion privée par compte** : chaque utilisateur ne voit que son propre chat avec
+  l'assistant (menu ☰ en haut du chat → « Effacer la discussion » pour le vider).
 - **Mot de passe oublié** : après connexion, chacun lie un **numéro de téléphone marocain**
   ou son **e-mail personnel** pour pouvoir changer son mot de passe.
 - **Interface FR / العربية / EN** (avec RTL), **mode sombre/clair**, design façon chat

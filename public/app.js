@@ -1,9 +1,9 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const I18N = {
-  fr: { logout:'Déconnexion', loginTitle:'Connexion', loginHint:'Entrez votre nom complet, et votre CIN comme mot de passe.', fullName:'Nom complet', password:'Mot de passe (CIN)', enter:'Entrer', forgot:'Mot de passe oublié ?', name:'Nom', back:'Retour', forgotHint:"Entrez votre CIN et le téléphone marocain ou l'e-mail lié à votre compte.", contact:'Téléphone ou e-mail lié', newPassword:'Nouveau mot de passe', reset:'Réinitialiser', library:'Bibliothèque', assistant:'Assistant', publish:'Publier', accounts:'Comptes & CIN', myAccount:'Mon compte', search:'Rechercher un cours, un module…', allBranches:'Toutes les filières', ask:'Posez une question sur vos cours…', send:'Envoyer', title:'Titre', branch:'Filière', file:'Fichier (PDF, présentation, document, photo — 25 Mo max)', addAccount:'Ajouter un compte', role:'Rôle', add:'Ajouter', accountHint:"Liez un téléphone marocain ou un e-mail personnel pour pouvoir changer votre mot de passe via « Mot de passe oublié ? ».", phone:'Téléphone (Maroc)', save:'Enregistrer', by:'Projet réalisé par', read:'Lire', download:'Télécharger', del:'Supprimer', hello:'Bonjour ! Posez-moi une question sur les cours publiés, demandez un résumé, ou joignez une image / un PDF.' },
-  ar: { logout:'تسجيل الخروج', loginTitle:'تسجيل الدخول', loginHint:'دخل الاسم الكامل ديالك، وCIN ديالك ككلمة سر.', fullName:'الاسم الكامل', password:'كلمة السر (CIN)', enter:'دخول', forgot:'نسيت كلمة السر؟', name:'الاسم', back:'رجوع', forgotHint:'دخل CIN ورقم الهاتف المغربي أو الإيميل المرتبط بحسابك.', contact:'الهاتف أو الإيميل المرتبط', newPassword:'كلمة سر جديدة', reset:'إعادة تعيين', library:'المكتبة', assistant:'المساعد', publish:'نشر', accounts:'الحسابات وCIN', myAccount:'حسابي', search:'قلب على درس أو موديل…', allBranches:'كل الشعب', ask:'سول على الدروس ديالك…', send:'إرسال', title:'العنوان', branch:'الشعبة', file:'الملف (PDF، عرض، وثيقة، صورة — 25Mo كحد أقصى)', addAccount:'إضافة حساب', role:'الدور', add:'إضافة', accountHint:'ربط رقم هاتف مغربي أو إيميل شخصي باش تقدر تبدل كلمة السر من «نسيت كلمة السر؟».', phone:'الهاتف (المغرب)', save:'حفظ', by:'مشروع من إنجاز', read:'قراءة', download:'تحميل', del:'حذف', hello:'سلام! سولني على الدروس المنشورة، طلب تلخيص، أو صيفط صورة / PDF.' },
-  en: { logout:'Log out', loginTitle:'Log in', loginHint:'Enter your full name, and your CIN as password.', fullName:'Full name', password:'Password (CIN)', enter:'Enter', forgot:'Forgot password?', name:'Name', back:'Back', forgotHint:'Enter your CIN and the Moroccan phone or e-mail linked to your account.', contact:'Linked phone or e-mail', newPassword:'New password', reset:'Reset', library:'Library', assistant:'Assistant', publish:'Publish', accounts:'Accounts & CIN', myAccount:'My account', search:'Search a course, a module…', allBranches:'All branches', ask:'Ask a question about your courses…', send:'Send', title:'Title', branch:'Branch', file:'File (PDF, presentation, document, photo — 25 MB max)', addAccount:'Add an account', role:'Role', add:'Add', accountHint:'Link a Moroccan phone or personal e-mail so you can change your password via “Forgot password?”.', phone:'Phone (Morocco)', save:'Save', by:'Project by', read:'Read', download:'Download', del:'Delete', hello:'Hello! Ask me about the published courses, request a summary, or attach an image / PDF.' }
+  fr: { logout:'Déconnexion', loginTitle:'Connexion', loginHint:'Entrez votre nom complet, et votre CIN comme mot de passe.', fullName:'Nom complet', password:'Mot de passe (CIN)', enter:'Entrer', forgot:'Mot de passe oublié ?', name:'Nom', back:'Retour', forgotHint:"Entrez votre CIN et le téléphone marocain ou l'e-mail lié à votre compte.", contact:'Téléphone ou e-mail lié', newPassword:'Nouveau mot de passe', reset:'Réinitialiser', library:'Bibliothèque', assistant:'Assistant', publish:'Publier', accounts:'Comptes & CIN', myAccount:'Mon compte', search:'Rechercher un cours, un module…', allBranches:'Toutes les filières', ask:'Posez une question sur vos cours…', send:'Envoyer', title:'Titre', branch:'Filière', file:'Fichier (PDF, présentation, document, photo — 25 Mo max)', addAccount:'Ajouter un compte', role:'Rôle', add:'Ajouter', accountHint:"Liez un téléphone marocain ou un e-mail personnel pour pouvoir changer votre mot de passe via « Mot de passe oublié ? ».", phone:'Téléphone (Maroc)', save:'Enregistrer', by:'Projet réalisé par', read:'Lire', download:'Télécharger', del:'Supprimer', clearChat:'Effacer la discussion', confirmClear:'Effacer toute votre discussion avec l\'assistant ?', hello:'Bonjour ! Posez-moi une question sur les cours publiés, demandez un résumé, ou joignez une image / un PDF.' },
+  ar: { logout:'تسجيل الخروج', loginTitle:'تسجيل الدخول', loginHint:'دخل الاسم الكامل ديالك، وCIN ديالك ككلمة سر.', fullName:'الاسم الكامل', password:'كلمة السر (CIN)', enter:'دخول', forgot:'نسيت كلمة السر؟', name:'الاسم', back:'رجوع', forgotHint:'دخل CIN ورقم الهاتف المغربي أو الإيميل المرتبط بحسابك.', contact:'الهاتف أو الإيميل المرتبط', newPassword:'كلمة سر جديدة', reset:'إعادة تعيين', library:'المكتبة', assistant:'المساعد', publish:'نشر', accounts:'الحسابات وCIN', myAccount:'حسابي', search:'قلب على درس أو موديل…', allBranches:'كل الشعب', ask:'سول على الدروس ديالك…', send:'إرسال', title:'العنوان', branch:'الشعبة', file:'الملف (PDF، عرض، وثيقة، صورة — 25Mo كحد أقصى)', addAccount:'إضافة حساب', role:'الدور', add:'إضافة', accountHint:'ربط رقم هاتف مغربي أو إيميل شخصي باش تقدر تبدل كلمة السر من «نسيت كلمة السر؟».', phone:'الهاتف (المغرب)', save:'حفظ', by:'مشروع من إنجاز', read:'قراءة', download:'تحميل', del:'حذف', clearChat:'مسح الشات', confirmClear:'تمسح الشات ديالك كامل مع المساعد؟', hello:'سلام! سولني على الدروس المنشورة، طلب تلخيص، أو صيفط صورة / PDF.' },
+  en: { logout:'Log out', loginTitle:'Log in', loginHint:'Enter your full name, and your CIN as password.', fullName:'Full name', password:'Password (CIN)', enter:'Enter', forgot:'Forgot password?', name:'Name', back:'Back', forgotHint:'Enter your CIN and the Moroccan phone or e-mail linked to your account.', contact:'Linked phone or e-mail', newPassword:'New password', reset:'Reset', library:'Library', assistant:'Assistant', publish:'Publish', accounts:'Accounts & CIN', myAccount:'My account', search:'Search a course, a module…', allBranches:'All branches', ask:'Ask a question about your courses…', send:'Send', title:'Title', branch:'Branch', file:'File (PDF, presentation, document, photo — 25 MB max)', addAccount:'Add an account', role:'Role', add:'Add', accountHint:'Link a Moroccan phone or personal e-mail so you can change your password via “Forgot password?”.', phone:'Phone (Morocco)', save:'Save', by:'Project by', read:'Read', download:'Download', del:'Delete', clearChat:'Clear chat', confirmClear:'Clear your whole chat with the assistant?', hello:'Hello! Ask me about the published courses, request a summary, or attach an image / PDF.' }
 };
 let lang = localStorage.getItem('idosr-lang') || 'fr';
 let token = localStorage.getItem('idosr-token') || '';
@@ -54,7 +54,7 @@ async function enterApp(user) {
   show('screen-app');
   await loadDocuments();
   if (user.role === 'admin') loadUsers();
-  if (!$('#chat').children.length) addBubble('bot', I18N[lang].hello);
+  await loadChat();
 }
 $('#login-form').onsubmit = async e => {
   e.preventDefault(); $('#login-error').textContent = '';
@@ -70,7 +70,7 @@ $('#forgot-form').onsubmit = async e => {
     $('#forgot-msg').style.color = '#4ade80'; $('#forgot-msg').textContent = 'OK'; show('screen-login');
   } catch (err) { $('#forgot-msg').textContent = err.message; }
 };
-$('#logout').onclick = async () => { await api('/api/logout', { method: 'POST' }).catch(() => {}); token = ''; me = null; localStorage.removeItem('idosr-token'); show('screen-login'); };
+$('#logout').onclick = async () => { await api('/api/logout', { method: 'POST' }).catch(() => {}); token = ''; me = null; localStorage.removeItem('idosr-token'); $('#chat').innerHTML = ''; show('screen-login'); };
 
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('active', x === b));
@@ -160,10 +160,44 @@ function addBubble(who, text, sources) {
   div.className = 'bubble ' + who; div.textContent = text;
   if (sources?.length) {
     const s = document.createElement('div'); s.className = 'src';
-    s.textContent = '📄 ' + sources.map(x => x.title).join(' · '); div.appendChild(s);
+    s.textContent = '📄 ' + sources.map(x => x.title).join(' · ');
+    sources.forEach(x => {
+      const b = document.createElement('button'); b.textContent = I18N[lang].read;
+      b.onclick = () => {
+        document.querySelector('[data-tab="library"]').click();
+        $('#reader-title').textContent = x.title;
+        $('#reader-frame').src = `/api/documents/${x.id}/file?token=${encodeURIComponent(token)}`;
+        $('#reader').classList.remove('hidden'); $('#documents').classList.add('hidden');
+      };
+      s.appendChild(b);
+    });
+    div.appendChild(s);
   }
   $('#chat').appendChild(div); div.scrollIntoView({ behavior: 'smooth' });
 }
+// Discussion privée par compte : chargée depuis le serveur pour l'utilisateur
+// connecté uniquement ; un autre compte ne voit jamais ce chat.
+async function loadChat() {
+  $('#chat').innerHTML = '';
+  try {
+    const { messages } = await api('/api/chat');
+    if (!messages.length) return addBubble('bot', I18N[lang].hello);
+    messages.forEach(m => addBubble(m.role === 'user' ? 'user' : 'bot', m.text, m.sources));
+  } catch { addBubble('bot', I18N[lang].hello); }
+}
+const chatMenu = $('#chat-menu');
+$('#chat-menu-btn').onclick = e => {
+  e.stopPropagation();
+  const open = chatMenu.classList.toggle('hidden') === false;
+  $('#chat-menu-btn').setAttribute('aria-expanded', open);
+};
+document.addEventListener('click', e => { if (!chatMenu.contains(e.target)) chatMenu.classList.add('hidden'); });
+$('#clear-chat').onclick = async () => {
+  chatMenu.classList.add('hidden');
+  if (!confirm(I18N[lang].confirmClear)) return;
+  await api('/api/chat', { method: 'DELETE' }).catch(() => {});
+  $('#chat').innerHTML = ''; addBubble('bot', I18N[lang].hello);
+};
 $('#chat-file').onchange = e => { $('#chat-file-name').textContent = e.target.files[0]?.name || ''; };
 $('#chat-form').onsubmit = async e => {
   e.preventDefault();

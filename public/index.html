@@ -77,6 +77,15 @@
     </div>
 
     <div id="tab-assistant" class="tab hidden">
+      <div class="chat-head">
+        <strong data-i18n="assistant">Assistant</strong>
+        <div class="chat-menu-wrap">
+          <button id="chat-menu-btn" class="ghost" aria-label="Menu" aria-haspopup="true" aria-expanded="false">☰</button>
+          <div id="chat-menu" class="chat-menu hidden">
+            <button id="clear-chat" data-i18n="clearChat">Effacer la discussion</button>
+          </div>
+        </div>
+      </div>
       <div id="chat"></div>
       <form id="chat-form" class="row">
         <label class="attach" title="Image / PDF">📎<input id="chat-file" type="file" accept="image/*,application/pdf" hidden></label>

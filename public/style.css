@@ -36,3 +36,11 @@ nav#tabs button.active{background:var(--accent);color:var(--accent-text)}
 [dir="rtl"] .bubble.user{align-self:flex-start;border-bottom-left-radius:4px;border-bottom-right-radius:18px}
 [dir="rtl"] .bubble.bot{align-self:flex-end;border-bottom-right-radius:4px;border-bottom-left-radius:18px}
 @media(max-width:640px){main{padding:14px}.bubble{max-width:92%}.row{flex-wrap:wrap}}
+
+.chat-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.chat-menu-wrap{position:relative}
+#chat-menu-btn{font-size:20px;line-height:1;padding:6px 12px}
+.chat-menu{position:absolute;inset-inline-end:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--border);border-radius:12px;padding:6px;min-width:220px;z-index:10;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.chat-menu button{display:block;width:100%;text-align:start;background:none;border:none;padding:10px 12px;border-radius:8px}
+.chat-menu button:hover{background:var(--bot-bubble);color:var(--bot-text)}
+.bubble .src button{padding:2px 10px;margin-inline-start:8px;font-size:12px}

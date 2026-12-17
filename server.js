@@ -24,8 +24,9 @@ const ROLES = ['admin', 'formateur', 'administration', 'stagiaire'];
 fs.mkdirSync(UPLOADS, { recursive: true });
 fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
 
-let db = { users: [], documents: [], sessions: {}, nextUserId: 1, nextDocId: 1 };
+let db = { users: [], documents: [], sessions: {}, chats: {}, nextUserId: 1, nextDocId: 1 };
 try { db = { ...db, ...JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')) }; } catch { /* première utilisation */ }
+if (!db.chats) db.chats = {}; // discussions privées, une par compte
 function save() { fs.writeFileSync(DATA_FILE, JSON.stringify(db, null, 2)); }
 
 function hashPassword(pw) {
@@ -109,34 +110,135 @@ function newSession(user) {
 const canPublish = u => u && (u.role === 'admin' || u.role === 'formateur' || u.role === 'administration');
 
 /* ---------- Assistant : extractif par défaut, IA si AI_API_KEY ---------- */
-const STOP = new Set('le la les de des du un une et est dans que qui pour sur avec par au aux en ce cette ces il elle nous vous ils sont être avoir plus pas mais ou où donc alors comme chez entre vers très aussi même tout tous toute toutes the and for with that this from are was were has have had not but you your can will would there their what when which who whom how all any each other some such only over under again further then once here about into through during before after above below between out off own same than too very just should now في من إلى على أن إن ما لا لم لن هو هي كان كانت يكون تكون هذا هذه ذلك تلك الذي التي مع عند لدى بين غير كل أي بعد قبل عند لدى'.split(/\s+/));
+const STOP = new Set('le la les de des du un une et est dans que qui pour sur avec par au aux en ce cette ces il elle nous vous ils sont être avoir plus pas mais ou où donc alors comme chez entre vers très aussi même tout tous toute toutes the and for with that this from are was were has have had not but you your can will would there their what when which who whom how all any each other some such only over under again further then once here about into through during before after above below between out off own same than too very just should now في من إلى على أن إن ما لا لم لن هو هي كان كانت يكون تكون هذا هذه ذلك تلك الذي التي مع عند لدى بين غير كل أي بعد قبل شرح ليا درس بغيت شنو explain lesson cours'.split(/\s+/));
+const fold = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 function keywords(q) {
-  return [...new Set(String(q).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .split(/[^a-z0-9\u0600-\u06ff]+/).filter(w => w.length > 2 && !STOP.has(w)))];
+  return [...new Set(fold(q).split(/[^a-z0-9\u0600-\u06ff]+/).filter(w => w.length > 2 && !STOP.has(w)))];
 }
 function scoreText(text, words) {
-  const t = text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const t = fold(text);
   return words.reduce((s, w) => s + (t.split(w).length - 1), 0);
 }
+const BOILER = /copyright|webforce|modalit|tout droit|sommaire|guide de soutien|version pdf|contenus? téléchargeables?|ressources en lignes?|résumé théorique|élaboré par|elaboré par|équipe de rédaction|equipe de rédaction|formateur à|formatrice/i;
+// Phrases propres et lisibles d'un texte extrait de PDF (sans ###, sans
+// lignes de sommaire/copyright, sans glyphes illisibles, sans doublons).
+function cleanSentences(text) {
+  const raw = String(text || '').replace(/#{1,6}\s*/g, ' ')
+    .replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ');
+  const parts = [];
+  for (const line of raw.split(/\n+/)) {
+    for (const sent of line.split(/(?<=[.!؟?])\s+/)) parts.push(sent);
+  }
+  const seen = new Set(), out = [];
+  for (const part of parts) {
+    const s = part.replace(/\s+/g, ' ').trim().replace(/^[\d\s.)\-–—•·]+/, '').trim();
+    if (s.length < 45 || s.length > 280) continue;
+    const words = s.split(/\s+/);
+    if (words.length < 8) continue;
+    const letters = (s.match(/[a-zà-ÿ\u0600-\u06ff]/gi) || []).length;
+    if (letters / s.length < 0.62) continue;
+    if (words.filter(w => w.length === 1).length / words.length > 0.25) continue;
+    if (BOILER.test(s)) continue;
+    if ((s.match(/[\[\]µ^~|\\]/g) || []).length > 1) continue;
+    const key = fold(s).slice(0, 90);
+    if (seen.has(key)) continue;
+    seen.add(key); out.push(s);
+  }
+  return out;
+}
 function bestPassages(text, words, n = 3) {
-  const sentences = text.replace(/\s+/g, ' ').split(/(?<=[.!؟?])\s+|\n+/).filter(s => s.trim().length > 40);
-  return sentences.map(s => ({ s: s.trim(), score: scoreText(s, words) }))
+  return cleanSentences(text).map(s => ({ s, score: scoreText(s, words) }))
     .filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, n).map(x => x.s);
 }
 function summarize(text, words = []) {
-  const sentences = text.replace(/\s+/g, ' ').split(/(?<=[.!؟?])\s+/).filter(s => s.trim().length > 50);
-  if (!sentences.length) return text.slice(0, 800);
+  const sentences = cleanSentences(text);
+  if (!sentences.length) return '';
   const freq = {};
-  keywords(text.slice(0, 20000)).forEach(w => freq[w] = (freq[w] || 0) + 1);
-  return sentences.map((s, i) => ({ s: s.trim(), i, score: keywords(s).reduce((a, w) => a + (freq[w] || 0), 0) + scoreText(s, words) * 5 }))
+  keywords(sentences.join(' ').slice(0, 30000)).forEach(w => freq[w] = (freq[w] || 0) + 1);
+  return sentences.map((s, i) => ({ s, i, score: keywords(s).reduce((a, w) => a + (freq[w] || 0), 0) + scoreText(s, words) * 8 }))
     .sort((a, b) => b.score - a.score).slice(0, 6).sort((a, b) => a.i - b.i).map(x => x.s).join(' ');
+}
+const detectLang = q => /[\u0600-\u06ff]/.test(q) ? 'ar'
+  : /\b(what|how|explain|lesson|summary|please)\b/i.test(q) ? 'en' : 'fr';
+// Explication structurée d'un cours à partir de son texte réel : sujet,
+// objectifs (sommaire) et points clés extraits, dans la langue demandée.
+function explainDoc(doc, words, lang) {
+  const sentences = cleanSentences(doc.text);
+  const freq = {};
+  keywords(sentences.join(' ').slice(0, 40000)).forEach(w => freq[w] = (freq[w] || 0) + 1);
+  const DEF = /est |permet|objectif|définition|consiste|sert à|grâce à|afin de|il s'agit/i;
+  const scored = sentences.map((s, i) => ({ s, i,
+    score: keywords(s).reduce((a, w) => a + Math.min(freq[w] || 0, 12), 0)
+      + scoreText(s, words) * 10 + (DEF.test(s) ? 25 : 0)
+      + (i < sentences.length * 0.2 ? 15 : 0) }))
+    .sort((a, b) => b.score - a.score);
+  const picked = [];
+  for (const c of scored) {
+    if (picked.length >= 7) break;
+    const cw = new Set(keywords(c.s));
+    const dup = picked.some(p => { const pw = keywords(p.s);
+      return pw.filter(w => cw.has(w)).length / Math.max(pw.length, 1) > 0.55; });
+    if (!dup) picked.push(c);
+  }
+  picked.sort((a, b) => a.i - b.i);
+  // Objectifs du sommaire : lignes numérotées lisibles du début du document.
+  const objectives = [];
+  const head = String(doc.text).slice(0, 8000).replace(/\s+/g, ' ');
+  for (const m of head.matchAll(/\b\d+\.\s+(?=[A-ZÀ-Þ])/g)) {
+    const rest = head.slice(m.index + m[0].length).split(/\s+/);
+    const words = [];
+    for (const w of rest) {
+      if (/^(UX|UI)$/.test(w)) { words.push(w); continue; }
+      if (!/^[A-Za-zÀ-ÿ][A-Za-zà-ÿ'’-]{1,}$/.test(w) || words.join(' ').length > 65) break;
+      words.push(w);
+    }
+    const o = words.join(' ').trim();
+    if (o.split(' ').length >= 3 && !BOILER.test(o) && !objectives.includes(o)) objectives.push(o);
+    if (objectives.length >= 4) break;
+  }
+  const points = picked.map(p => '• ' + p.s.replace(/\.?$/, '.')).join('\n');
+  const objs = objectives.length ? objectives.map(o => '• ' + o).join('\n') : '';
+  if (lang === 'ar') return `📘 درس ${doc.title}\n\n` +
+    (objs ? `🎯 شنو غادي تتعلم في هاد الدرس:\n${objs}\n\n` : '') +
+    `🔑 النقاط الأساسية من الدرس:\n${points}\n\n` +
+    `بغيتي نشرح ليك شي جزء بالتفصيل؟ سولني عليه، ولا افتح الدرس كامل من المكتبة بـ « Lire ».`;
+  if (lang === 'en') return `📘 Lesson ${doc.title}\n\n` +
+    (objs ? `🎯 What you will learn:\n${objs}\n\n` : '') +
+    `🔑 Key points from the lesson:\n${points}\n\n` +
+    `Want a part explained in detail? Ask me, or open the full lesson with “Read”.`;
+  return `📘 Cours ${doc.title}\n\n` +
+    (objs ? `🎯 Ce que vous allez apprendre :\n${objs}\n\n` : '') +
+    `🔑 Points essentiels du cours :\n${points}\n\n` +
+    `Voulez-vous qu'une partie soit expliquée en détail ? Demandez-la-moi, ou ouvrez le cours complet avec « Lire ».`;
+}
+// Catalogue démo (Vercel) : le texte n'est que des métadonnées. On télécharge
+// le PDF source à la demande, on extrait son texte et on le met en cache.
+const docTextCache = new Map();
+async function ensureDocText(doc) {
+  if (doc.text && doc.text.length > 800) return true;
+  if (!doc.sourceUrl) return !!(doc.text && doc.text.length > 200);
+  if (!docTextCache.has(doc.id)) {
+    docTextCache.set(doc.id, (async () => {
+      const r = await fetch(doc.sourceUrl, { redirect: 'follow',
+        headers: { 'User-Agent': 'Mozilla/5.0 IDOSR-201' },
+        signal: AbortSignal.timeout(45000) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const buf = Buffer.from(await r.arrayBuffer());
+      if (buf.subarray(0, 4).toString() !== '%PDF') throw new Error('pas un PDF');
+      const text = extractPdfText(buf, 60000);
+      if (text.length < 800) throw new Error('texte illisible');
+      doc.text = text; save();
+      return true;
+    })().catch(e => { docTextCache.delete(doc.id); throw e; }));
+  }
+  return docTextCache.get(doc.id);
 }
 async function aiAnswer(question, context, imageDataUrl) {
   const key = process.env.AI_API_KEY;
   if (!key) return null;
   const base = (process.env.AI_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, '');
   const content = [{ type: 'text', text:
-    `Tu es l'assistant de la bibliothèque IDOSR 201 (ISTAG-YM). Réponds dans la langue de l'utilisateur, uniquement à partir du contenu fourni ci-dessous. Si l'information n'y est pas, dis-le clairement. Explique et résume simplement.\n\nCONTENU:\n${context.slice(0, 24000)}\n\nQUESTION: ${question}` }];
+    `Tu es l'assistant de la bibliothèque IDOSR 201 (ISTAG-YM). Réponds dans la langue de l'utilisateur (darija marocaine si la question est en darija/arabe), uniquement à partir du contenu fourni ci-dessous. Explique vraiment le cours à un stagiaire : de quoi il parle, les points clés, simplement et de façon structurée. Ne répète jamais seulement le titre. Si l'information n'y est pas, dis-le clairement.\n\nCONTENU:\n${context.slice(0, 24000)}\n\nQUESTION: ${question}` }];
   if (imageDataUrl) content.push({ type: 'image_url', image_url: { url: imageDataUrl } });
   const r = await fetch(base + '/chat/completions', {
     method: 'POST',
@@ -146,6 +248,13 @@ async function aiAnswer(question, context, imageDataUrl) {
   if (!r.ok) throw new Error('AI API ' + r.status);
   const j = await r.json();
   return j.choices?.[0]?.message?.content || null;
+}
+// Discussion privée par compte : chaque utilisateur ne voit que la sienne.
+function recordChat(userId, role, text, sources) {
+  const list = db.chats[userId] || (db.chats[userId] = []);
+  list.push({ role, text, sources: sources || [], at: new Date().toISOString() });
+  if (list.length > 200) list.splice(0, list.length - 200);
+  save();
 }
 
 /* ---------- Routes API ---------- */
@@ -211,7 +320,7 @@ const routes = {
     const u = authUser(req);
     if (!u || u.role !== 'admin') return send(res, 403, { error: 'Administrateur uniquement' });
     if (Number(p.id) === u.id) return send(res, 400, { error: 'Impossible de supprimer son propre compte' });
-    db.users = db.users.filter(x => x.id !== Number(p.id)); save();
+    db.users = db.users.filter(x => x.id !== Number(p.id)); delete db.chats[p.id]; save();
     send(res, 200, { ok: true });
   },
   'POST /api/users/:id/reset-password': (req, res, p) => {
@@ -260,38 +369,77 @@ const routes = {
     db.documents = db.documents.filter(x => x.id !== d.id); save();
     send(res, 200, { ok: true });
   },
+  'GET /api/chat': (req, res) => {
+    const u = authUser(req); if (!u) return send(res, 401, { error: 'Non connecté' });
+    send(res, 200, { messages: db.chats[u.id] || [] });
+  },
+  'DELETE /api/chat': (req, res) => {
+    const u = authUser(req); if (!u) return send(res, 401, { error: 'Non connecté' });
+    db.chats[u.id] = []; save();
+    send(res, 200, { ok: true });
+  },
   'POST /api/assistant': async (req, res) => {
     const u = authUser(req); if (!u) return send(res, 401, { error: 'Non connecté' });
     const { question, attachment } = await readBody(req);
     const q = String(question || '').trim();
     if (!q && !attachment) return send(res, 400, { error: 'Question vide' });
+    const lang = detectLang(q);
     const words = keywords(q);
-    let context = '', sources = [];
+    const reply = (answer, sources = []) => {
+      recordChat(u.id, 'user', q || ('📎 ' + (attachment?.fileName || 'fichier')));
+      recordChat(u.id, 'bot', answer, sources);
+      return send(res, 200, { answer, sources });
+    };
     if (attachment?.dataBase64) {
       const buf = Buffer.from(attachment.dataBase64, 'base64');
-      if (attachment.mimeType === 'application/pdf') context = extractPdfText(buf);
-      else if (String(attachment.mimeType).startsWith('image/')) {
+      if (String(attachment.mimeType).startsWith('image/')) {
         const url = `data:${attachment.mimeType};base64,${attachment.dataBase64}`;
         const ai = await aiAnswer(q || 'Décris et analyse cette image.', '', url).catch(() => null);
-        return send(res, 200, { answer: ai || 'Je peux analyser les images lorsque la clé IA du serveur est configurée (AI_API_KEY). En attendant, envoyez-moi un PDF ou posez une question sur les cours publiés.', sources: [] });
+        return reply(ai || (lang === 'ar'
+          ? 'نقدر نحلل الصور غير إلا كانت clé IA مهيأة في السيرفر (AI_API_KEY). صيفط ليا PDF ولا سولني على الدروس المنشورة.'
+          : 'Je peux analyser les images lorsque la clé IA du serveur est configurée (AI_API_KEY). En attendant, envoyez-moi un PDF ou posez une question sur les cours publiés.'));
       }
-      if (!context) return send(res, 200, { answer: 'Je n\'ai pas pu lire le texte de ce PDF (peut-être scanné en image). Essayez un autre fichier.', sources: [] });
-    } else {
-      const visible = db.documents.filter(d => u.role !== 'stagiaire' || d.branch !== 'administration');
-      const ranked = visible.map(d => ({ d, score: scoreText(d.title + ' ' + (d.module || '') + ' ' + d.text, words) }))
-        .filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 3);
-      sources = ranked.map(x => ({ id: x.d.id, title: x.d.title, branch: x.d.branch, module: x.d.module }));
-      context = ranked.map(x => `### ${x.d.title}\n` + (bestPassages(x.d.text, words, 5).join(' ') || x.d.text.slice(0, 3000))).join('\n\n');
-      if (!ranked.length)
-        return send(res, 200, { answer: 'Je ne trouve pas cette information dans les documents publiés de la bibliothèque. Essayez avec le nom du module (ex. M201) ou un mot-clé du cours.', sources: [] });
+      const context = attachment.mimeType === 'application/pdf' ? extractPdfText(buf, 60000) : '';
+      if (!context || context.length < 200)
+        return reply(lang === 'ar' ? 'ما قدرتش نقرا النص ديال هاد PDF (يمكن مسحوب كصورة). جرب ملف آخر.'
+          : 'Je n\'ai pas pu lire le texte de ce PDF (peut-être scanné en image). Essayez un autre fichier.');
+      const ai = await aiAnswer(q || 'Explique ce document.', context).catch(() => null);
+      if (ai) return reply(ai);
+      const fakeDoc = { title: attachment.fileName || 'Document joint', text: context };
+      return reply(explainDoc(fakeDoc, words, lang));
     }
+    const visible = db.documents.filter(d => u.role !== 'stagiaire' || d.branch !== 'administration');
+    // Module demandé explicitement (« m106 », « درس 106 ») : priorité absolue.
+    const modMatch = q.match(/\bm\s*-?\s*(\d{3})\b/i) || q.match(/\b(\d{3})\b/);
+    const modCode = modMatch ? 'M' + modMatch[1] : null;
+    let ranked = modCode ? visible.filter(d => fold(d.module) === fold(modCode)) : [];
+    if (!ranked.length) {
+      ranked = visible.map(d => ({ d, score: scoreText(d.title + ' ' + (d.module || ''), words) * 10
+          + Math.min(scoreText(d.text, words), 30) }))
+        .filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 3).map(x => x.d);
+    } else ranked = ranked.slice(0, 2);
+    if (!ranked.length)
+      return reply(lang === 'ar'
+        ? 'ما لقيتش هاد المعلومة في الدروس المنشورة في المكتبة. جرب باسم الموديل (مثلا M201) ولا بكلمة من الدرس.'
+        : 'Je ne trouve pas cette information dans les documents publiés de la bibliothèque. Essayez avec le nom du module (ex. M201) ou un mot-clé du cours.');
+    const sources = ranked.map(d => ({ id: d.id, title: d.title, branch: d.branch, module: d.module }));
+    // Texte réel des cours (téléchargement à la demande pour le catalogue démo).
+    const ready = [];
+    for (const d of ranked) {
+      try { if (await ensureDocText(d)) ready.push(d); } catch { /* source injoignable */ }
+    }
+    if (!ready.length)
+      return reply(lang === 'ar'
+        ? `لقيت الدرس « ${ranked[0].title} » ولكن ما قدرتش نحمل النص ديالو دابا باش نشرحو ليك. افتحو من المكتبة بـ « Lire » ولا « Télécharger »، وعاود سولني من بعد.`
+        : `J'ai trouvé le cours « ${ranked[0].title} » mais je n'ai pas pu charger son texte pour l'expliquer maintenant. Ouvrez-le depuis la bibliothèque avec « Lire » ou « Télécharger », puis redemandez-moi.`, sources);
+    const wantsExplain = /شرح|expliqu|résum|resume|summary|لخص|ملخص|شنو|c'est quoi|what is|présent/i.test(q) || !!modCode;
+    const context = ready.map(d => d.title + '\n' + cleanSentences(d.text).slice(0, 120).join(' ')).join('\n\n');
     const ai = await aiAnswer(q, context).catch(() => null);
-    if (ai) return send(res, 200, { answer: ai, sources });
-    const wantsSummary = /résum|resume|summary|لخص|ملخص|خلاصة/i.test(q);
-    const answer = wantsSummary
-      ? 'Voici un résumé à partir du document :\n\n' + summarize(context, words)
-      : 'D\'après les documents publiés :\n\n' + (bestPassages(context, words, 4).join('\n\n') || summarize(context, words));
-    send(res, 200, { answer, sources });
+    if (ai) return reply(ai, sources);
+    if (wantsExplain) return reply(ready.map(d => explainDoc(d, words, lang)).join('\n\n———\n\n'), sources);
+    const passages = ready.flatMap(d => bestPassages(d.text, words, 3));
+    return reply((lang === 'ar' ? 'من الدروس المنشورة:\n\n' : lang === 'en' ? 'From the published lessons:\n\n' : 'D\'après les documents publiés :\n\n')
+      + (passages.length ? passages.map(p => '• ' + p).join('\n') : summarize(context, words)), sources);
   }
 };
 

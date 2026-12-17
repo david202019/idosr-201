@@ -30,6 +30,7 @@ function assert(cond, label) { console.log((cond ? '✓ ' : '✗ ') + label); if
     assert(bad.status === 401, 'mauvais mot de passe refusé');
     const page = await (await fetch(BASE + '/')).text();
     assert(page.includes('id="login-name"') && !page.includes('setup') && !page.includes('login-cin'), 'page : un seul formulaire, nom complet, aucun setup admin');
+    assert(page.includes('id="chat-menu-btn"') && page.includes('id="clear-chat"'), 'page : menu ☰ du chat avec Effacer la discussion');
     const admin = login.body.token;
     const stag = await call('/api/users', { method: 'POST', body: JSON.stringify({ name: 'Stagiaire Test', cin: 'TESTSTAG1', role: 'stagiaire' }) }, admin);
     assert(stag.status === 201, 'admin crée un stagiaire');
@@ -55,6 +56,19 @@ function assert(cond, label) { console.log((cond ? '✓ ' : '✗ ') + label); if
     assert(list.body.documents.length === 1, 'stagiaire voit le document');
     const ask = await call('/api/assistant', { method: 'POST', body: JSON.stringify({ question: 'Que font les VLAN sur le reseau ?' }) }, sLogin.body.token);
     assert(/VLAN/.test(ask.body.answer), 'assistant répond depuis le document');
+    // Discussion privée par compte : le stagiaire a la sienne, le formateur non.
+    const stagChat = await call('/api/chat', {}, sLogin.body.token);
+    assert(stagChat.body.messages.length === 2 && /VLAN/.test(stagChat.body.messages[0].text), 'chat du stagiaire enregistré pour lui seul');
+    const formChat = await call('/api/chat', {}, fLogin.body.token);
+    assert(formChat.body.messages.length === 0, 'chat invisible pour un autre compte');
+    await call('/api/assistant', { method: 'POST', body: JSON.stringify({ question: 'Explique le cours M201' }) }, fLogin.body.token);
+    const formChat2 = await call('/api/chat', {}, fLogin.body.token);
+    const stagChat2 = await call('/api/chat', {}, sLogin.body.token);
+    assert(formChat2.body.messages.length === 2 && stagChat2.body.messages.length === 2, 'chaque compte garde sa propre discussion');
+    const cleared = await call('/api/chat', { method: 'DELETE' }, sLogin.body.token);
+    const stagChat3 = await call('/api/chat', {}, sLogin.body.token);
+    const formChat3 = await call('/api/chat', {}, fLogin.body.token);
+    assert(cleared.status === 200 && stagChat3.body.messages.length === 0 && formChat3.body.messages.length === 2, 'Effacer la discussion : ne vide que son propre chat');
     console.log(process.exitCode ? 'ÉCHEC' : 'TOUS LES TESTS PASSENT');
   } finally { server.kill(); fs.rmSync(tmp, { recursive: true, force: true }); }
 })();
