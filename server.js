@@ -27,7 +27,41 @@ fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
 let db = { users: [], documents: [], sessions: {}, chats: {}, nextUserId: 1, nextDocId: 1 };
 try { db = { ...db, ...JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')) }; } catch { /* première utilisation */ }
 if (!db.chats) db.chats = {}; // discussions privées, une par compte
-function save() { fs.writeFileSync(DATA_FILE, JSON.stringify(db, null, 2)); }
+
+/* Persistance durable optionnelle : Upstash Redis (REST), via l'intégration
+ * Vercel KV / Upstash du Marketplace. Sans ces variables, stockage fichier
+ * local (Termux) ou /tmp éphémère (Vercel) comme avant. Toute la base JSON
+ * (comptes, discussions, métadonnées des documents) tient dans une seule clé. */
+const REDIS_URL = (process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || '').replace(/\/$/, '');
+const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || '';
+const REDIS_KEY = process.env.REDIS_DB_KEY || 'idosr201:db';
+async function redisCmd(...args) {
+  const r = await fetch(REDIS_URL + '/' + args.map(encodeURIComponent).join('/'),
+    { headers: { Authorization: 'Bearer ' + REDIS_TOKEN } });
+  if (!r.ok) throw new Error('Redis HTTP ' + r.status);
+  return (await r.json()).result;
+}
+let saveTimer = null, savePending = null, saveDirty = false;
+function save() {
+  try { fs.writeFileSync(DATA_FILE, JSON.stringify(db, null, 2)); } catch { /* /tmp seulement */ }
+  if (!REDIS_URL || !REDIS_TOKEN) return;
+  saveDirty = true;
+  if (saveTimer) return;
+  saveTimer = setTimeout(() => { saveTimer = null; flushSave(); }, 200);
+}
+function flushSave() {
+  if (!REDIS_URL || !REDIS_TOKEN || !saveDirty) return savePending || Promise.resolve();
+  saveDirty = false;
+  const snapshot = JSON.stringify(db);
+  savePending = (async () => {
+    try {
+      const r = await fetch(REDIS_URL + '/set/' + encodeURIComponent(REDIS_KEY),
+        { method: 'POST', headers: { Authorization: 'Bearer ' + REDIS_TOKEN, 'Content-Type': 'text/plain' }, body: snapshot });
+      if (!r.ok) throw new Error('Redis HTTP ' + r.status);
+    } catch (e) { saveDirty = true; console.log('Sauvegarde Redis échouée :', e.message); }
+  })();
+  return savePending;
+}
 
 function hashPassword(pw) {
   const salt = crypto.randomBytes(16).toString('hex');
@@ -51,12 +85,37 @@ function createUser({ name, cin, role, branch }) {
     phone: null, email: null, passwordHash: hashPassword(normCin(cin)), createdAt: new Date().toISOString() };
   db.users.push(user); save(); return user;
 }
+async function initDb() {
+  if (REDIS_URL && REDIS_TOKEN) {
+    try {
+      const stored = await redisCmd('get', REDIS_KEY);
+      if (stored) { db = { users: [], documents: [], sessions: {}, chats: {}, nextUserId: 1, nextDocId: 1, ...JSON.parse(stored) }; if (!db.chats) db.chats = {}; }
+      else save(); // première fois : on pousse l'état local dans Redis
+      console.log('Persistance Redis active');
+    } catch (e) { console.log('Redis illisible, stockage local :', e.message); }
+  }
 // Premier administrateur : variables d'environnement, jamais dans Git.
-if (!db.users.length && process.env.ADMIN_CIN) {
+if (!db.users.some(u => u.role === 'admin') && process.env.ADMIN_CIN) {
   const u = createUser({ name: process.env.ADMIN_NAME || 'Administrateur', cin: process.env.ADMIN_CIN, role: 'admin' });
   if (process.env.ADMIN_PASSWORD) { u.passwordHash = hashPassword(process.env.ADMIN_PASSWORD); save(); }
   console.log('Compte administrateur créé pour', u.name);
 }
+
+// Comptes de démo persistants : SEED_USERS='[{"name":"...","cin":"...","role":"stagiaire","branch":"reseaux"}]'
+// Fusionnés à chaque démarrage (idempotent) : ils survivent même sans Redis.
+try {
+  const seeds = JSON.parse(process.env.SEED_USERS || '[]');
+  let added = 0;
+  for (const sd of Array.isArray(seeds) ? seeds : []) {
+    if (!sd || !sd.name || !sd.cin) continue;
+    const role = ROLES.includes(sd.role) ? sd.role : 'stagiaire';
+    const branch = BRANCHES.includes(sd.branch) ? sd.branch : null;
+    const existing = db.users.find(u => u.cin === normCin(sd.cin) || normName(u.name) === normName(sd.name));
+    if (existing) { existing.role = role; if (branch) existing.branch = branch; }
+    else { createUser({ name: String(sd.name), cin: sd.cin, role, branch }); added++; }
+  }
+  if (seeds.length) { save(); console.log('SEED_USERS :', seeds.length, 'compte(s),', added, 'nouveau(x)'); }
+} catch (e) { console.log('SEED_USERS invalide :', e.message); }
 
 // Démo Vercel : catalogue des 25 cours OFPPT (métadonnées + liens sources,
 // sans les PDF dans Git) pour que la bibliothèque ne démarre pas vide.
@@ -82,6 +141,9 @@ if (process.env.VERCEL && !db.documents.length) {
     if (db.documents.length) { save(); console.log('Catalogue démo :', db.documents.length, 'cours'); }
   } catch (e) { console.log('Catalogue démo non chargé :', e.message); }
 }
+  await flushSave();
+}
+const ready = initDb().catch(e => console.log('Initialisation :', e.message));
 
 function send(res, code, obj) {
   const body = JSON.stringify(obj);
@@ -445,6 +507,11 @@ const routes = {
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
 const handler = async (req, res) => {
+  await ready;
+  // Ne terminer la réponse qu'après la sauvegarde Redis des mutations.
+  const origEnd = res.end.bind(res);
+  let ended = false;
+  res.end = (...a) => { if (ended) return; ended = true; flushSave().finally(() => origEnd(...a)); };
   try {
     const url = new URL(req.url, 'http://localhost');
     const pathname = decodeURIComponent(url.pathname);
@@ -488,4 +555,4 @@ const handler = async (req, res) => {
 };
 const server = http.createServer(handler);
 if (require.main === module) server.listen(PORT, () => console.log(`IDOSR 201 : http://localhost:${PORT}`));
-module.exports = { server, handler };
+module.exports = { server, handler, ready };

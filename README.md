@@ -155,13 +155,27 @@ Le projet est adapté à l'offre gratuite de **Vercel** (serverless, `api/index.
 3. **Deploy** : Vercel donne une URL publique `https://….vercel.app` à partager.
 4. Après la semaine de démo, supprimez le projet dans **Settings → Delete Project**.
 
-Limites honnêtes de la démo : le stockage Vercel est éphémère (`/tmp`) — comptes créés,
-sessions et documents publiés peuvent disparaître à chaque redéploiement ou nouvelle
-instance ; le compte administrateur est recréé depuis les variables d'environnement.
-La bibliothèque démarre avec le catalogue des 25 cours OFPPT (liens vers les PDF sources,
-assistant limité aux métadonnées pour ces cours). La publication de gros fichiers est
-limitée par Vercel (~4,5 Mo par requête). Pour l'institut, hébergez `node server.js`
-sur un serveur classique avec disque persistant.
+Limites honnêtes de la démo : sans base externe, le stockage Vercel est éphémère
+(`/tmp`) — comptes créés, sessions et documents publiés peuvent disparaître à chaque
+redéploiement ou nouvelle instance ; le compte administrateur est recréé depuis les
+variables d'environnement. La bibliothèque démarre avec le catalogue des 25 cours OFPPT
+(liens vers les PDF sources). La publication de gros fichiers est limitée par Vercel
+(~4,5 Mo par requête). Pour l'institut, hébergez `node server.js` sur un serveur
+classique avec disque persistant.
+
+### Comptes persistants sur Vercel (recommandé)
+
+Pour que les comptes créés par l'administrateur survivent aux redéploiements, branchez
+**Upstash Redis** (gratuit) : dans le projet Vercel, **Storage → Marketplace → Upstash
+Redis → Create**, puis connectez-le au projet — Vercel ajoute automatiquement
+`KV_REST_API_URL` / `KV_REST_API_TOKEN` (ou `UPSTASH_REDIS_REST_URL` /
+`UPSTASH_REDIS_REST_TOKEN`). Redéployez : toute la base (comptes, discussions,
+métadonnées des documents) est alors sauvegardée dans Redis à chaque modification.
+
+Alternative sans Redis : la variable `SEED_USERS` (JSON) recrée les comptes de démo à
+chaque démarrage, par exemple
+`SEED_USERS=[{"name":"Nom Complet","cin":"XX0000","role":"stagiaire","branch":"reseaux"}]`
+(rôles : `admin`, `formateur`, `administration`, `stagiaire`).
 
 ## 🔐 Sécurité
 

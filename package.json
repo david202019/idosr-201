@@ -1,1 +1,25 @@
-{"author":"Oussama (s7_osly)","description":"IDOSR 201 — Bibliothèque numérique de l'ISTAG-YM (PFE/PFA)","engines":{"node":">=18"},"keywords":["ofppt","istag-ym","idosr","bibliotheque-numerique","pfe","pfa"],"license":"MIT","name":"idosr-201","private":true,"scripts":{"dev":"node --watch server.js","import-lessons":"node scripts/import-lessons.js","start":"node server.js","test":"node scripts/smoke-test.js"},"version":"1.0.0"}
+{
+  "author": "Oussama (s7_osly)",
+  "description": "IDOSR 201 — Bibliothèque numérique de l'ISTAG-YM (PFE/PFA)",
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "ofppt",
+    "istag-ym",
+    "idosr",
+    "bibliotheque-numerique",
+    "pfe",
+    "pfa"
+  ],
+  "license": "MIT",
+  "name": "idosr-201",
+  "private": true,
+  "scripts": {
+    "dev": "node --watch server.js",
+    "import-lessons": "node scripts/import-lessons.js",
+    "start": "node server.js",
+    "test": "node scripts/smoke-test.js && node scripts/persistence-test.js"
+  },
+  "version": "1.0.0"
+}
