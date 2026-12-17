@@ -36,7 +36,10 @@ function updatePasswordToggles() {
     btn.setAttribute('aria-label', label);
     btn.title = label;
     btn.setAttribute('aria-pressed', String(visible));
-    btn.textContent = visible ? '🙈' : '👁️';
+    const eye = btn.querySelector('.icon-eye');
+    const eyeOff = btn.querySelector('.icon-eye-off');
+    if (eye) eye.hidden = visible;
+    if (eyeOff) eyeOff.hidden = !visible;
   });
 }
 document.querySelectorAll('.toggle-password').forEach(btn => {
