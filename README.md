@@ -190,4 +190,4 @@ chaque démarrage, par exemple
 Stagiaire IDOSR, ISTAG-YM (OFPPT). Projet PFE/PFA : aider les stagiaires à retrouver,
 lire et comprendre leurs cours depuis un seul endroit.
 
-**Languages** : `JavaScript` · `HTML` · `CSS` · `Node.js` · `JSON` · `Git`
+**Languages & tools** : `JavaScript` · `Node.js` · `HTML` · `CSS` · `JSON` · `Redis` · `scrypt` · `PDF` · `Git` · `GitHub` · `Vercel` · `Termux`
