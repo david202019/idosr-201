@@ -52,7 +52,14 @@ function save() {
 function flushSave() {
   if (!REDIS_URL || !REDIS_TOKEN || !saveDirty) return savePending || Promise.resolve();
   saveDirty = false;
-  const snapshot = JSON.stringify(db);
+  // Aucune limite de comptes : si la base grossit (textes de cours en cache),
+  // on tronque les textes dans l'instantané Redis, jamais les comptes.
+  let snapshot = JSON.stringify(db);
+  if (snapshot.length > 7500000) {
+    const trim = n => JSON.stringify({ ...db, documents: db.documents.map(d => ({ ...d, text: String(d.text || '').slice(0, n) })) });
+    snapshot = trim(50000);
+    if (snapshot.length > 7500000) snapshot = trim(10000);
+  }
   savePending = (async () => {
     try {
       const r = await fetch(REDIS_URL + '/set/' + encodeURIComponent(REDIS_KEY),
